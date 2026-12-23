@@ -40,6 +40,7 @@ Each entry names the part of the monorepo it affects: **backend**, **app** or **
 - **app:** Home, Birthdays, birthday details and Calendar are redesigned around a tear-off calendar. Home
   leads with today's birthday, or the next one, and shows the coming week. Birthdays are grouped by month.
   The monthly summary moved from Home to Calendar.
+- **app:** Home, Birthdays, Calendar and Settings no longer leave room for the status bar twice.
 - **app:** The bottom bar is attached to the edge and holds the Add button, so a birthday can be added from
   every tab. Edit and Delete moved to the top of the birthday page.
 - **app:** The birthday form picks day, month and year on wheels, chooses the relationship with one tap, and

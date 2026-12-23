@@ -102,10 +102,19 @@ class _AppShellState extends State<AppShell> {
       child: Scaffold(
         body: Column(
           children: [
-            // The banner sits above the screen content, so it owns the top inset;
-            // the screens below then no longer need to pad for the status bar.
+            // The banner sits above the screen content, so it owns the top inset.
             const SafeArea(bottom: false, child: OfflineBanner()),
-            Expanded(child: widget.navigationShell),
+            // SafeArea clears the inset only for its own child, so clear it here
+            // too or every tab would pad for the status bar a second time.
+            Expanded(
+              child: Builder(
+                builder: (context) => MediaQuery.removePadding(
+                  context: context,
+                  removeTop: true,
+                  child: widget.navigationShell,
+                ),
+              ),
+            ),
           ],
         ),
         bottomNavigationBar: _TabBar(

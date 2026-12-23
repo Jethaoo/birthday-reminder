@@ -63,7 +63,7 @@ void main() {
                 GoRoute(
                   path: '/calendar',
                   builder: (context, state) =>
-                      const Scaffold(body: Text('CALENDAR SCREEN')),
+                      const Scaffold(body: SafeArea(child: Text('CALENDAR SCREEN'))),
                 ),
               ],
             ),
@@ -202,5 +202,17 @@ void main() {
         predicate((MethodCall call) => call.method == 'SystemNavigator.pop'),
       ),
     );
+  });
+
+  testWidgets('a tab leaves room for the status bar once', (tester) async {
+    tester.view.padding = FakeViewPadding(top: 40 * tester.view.devicePixelRatio);
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(harness(shellRouter()));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Calendar'));
+    await tester.pumpAndSettle();
+
+    expect(tester.getTopLeft(find.text('CALENDAR SCREEN')).dy, 40);
   });
 }
