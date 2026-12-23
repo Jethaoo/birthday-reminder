@@ -31,6 +31,9 @@ Each entry names the part of the monorepo it affects: **backend**, **app** or **
 
 ### Changed
 
+- **app:** The home screen widgets have a bolder design: a solid block with a large day count that turns
+  coral with a cake on the birthday, larger text, and the date and age where there is room.
+- **app:** The home screen widgets can be resized, and the widget picker shows a preview of each one.
 - **app:** The Android build uses Gradle 9.5.0, Android Gradle Plugin 9.3.1 and Kotlin 2.4.20, which
   current stable Flutter requires. `flutter_timezone` moves to 5.1.1 for the same reason.
 - **app:** Uploaded photos are re-encoded to a 1024 px JPEG, down from up to 1600 px, which is several

@@ -44,6 +44,7 @@ data class BirthdayFacts(
 /** A birthday paired with the countdown the widget should draw right now. */
 data class Countdown(
     val birthday: BirthdayFacts,
+    val date: CivilDate,
     val daysUntil: Int,
     val turningAge: Int?,
 )
@@ -104,6 +105,7 @@ object CountdownMath {
         val occurrence = nextOccurrence(birthday.month, birthday.day, today)
         return Countdown(
             birthday = birthday,
+            date = occurrence,
             daysUntil = daysBetween(today, occurrence),
             turningAge = birthday.birthYear?.let { occurrence.year - it },
         )
