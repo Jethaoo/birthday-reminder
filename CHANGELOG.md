@@ -20,6 +20,10 @@ Each entry names the part of the monorepo it affects: **backend**, **app** or **
 
 ### Added
 
+- **app:** Settings has a Home screen widgets page that previews each widget and can add it to the home
+  screen, on phones that support it.
+- **app:** The home screen widgets keep the 30 nearest birthdays instead of 6, so they no longer run out
+  of people when the app is not opened for a long time.
 - **app:** A photo is cropped to a square before it is uploaded, from either the birthday form or the
   Account page. The crop editor keeps the photo upright, locks the aspect ratio to 1:1 and shows the
   circle the avatar will use.

@@ -19,6 +19,7 @@ import '../features/home/presentation/home_screen.dart';
 import '../features/settings/presentation/about_screen.dart';
 import '../features/settings/presentation/account_screen.dart';
 import '../features/settings/presentation/appearance_screen.dart';
+import '../features/settings/presentation/home_widgets_screen.dart';
 import '../features/settings/presentation/notification_settings_screen.dart';
 import '../features/settings/presentation/settings_screen.dart';
 import '../features/shell/app_shell.dart';
@@ -194,6 +195,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/settings/appearance',
         builder: (context, state) => const AppearanceScreen(),
+      ),
+      GoRoute(
+        path: '/settings/widgets',
+        builder: (context, state) => const HomeWidgetsScreen(),
       ),
       GoRoute(
         path: '/settings/about',

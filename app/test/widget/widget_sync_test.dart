@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:birthday_reminder/app/theme.dart';
 import 'package:birthday_reminder/app/widget_coordinator.dart';
 import 'package:birthday_reminder/app/router.dart';
+import 'package:birthday_reminder/core/api/api_exception.dart';
+import 'package:birthday_reminder/core/api/birthday_reminder_api.dart';
 import 'package:birthday_reminder/core/providers.dart';
 import 'package:birthday_reminder/core/widgets/widget_bridge.dart';
 import 'package:birthday_reminder/features/home/home_providers.dart';
@@ -47,6 +49,15 @@ HomeSummary homeWith({required String nextUp}) => HomeSummary(
         today: 1,
       ),
     );
+
+/// Loads Home but fails the longer list the widgets also ask for.
+class NoListApi extends FakeApi {
+  NoListApi({super.home});
+
+  @override
+  Future<BirthdayPage> birthdays(BirthdayQuery query) async =>
+      throw ApiException(ApiErrorCode.network, 'No internet connection.');
+}
 
 /// Holds the Home response back until [release], like a slow connection.
 class SlowHomeApi extends FakeApi {
@@ -97,6 +108,40 @@ void main() {
     ]);
     expect(published.timezone, 'Asia/Kuala_Lumpur');
     expect(bridge.updates, 1);
+  });
+
+  test('publishes the people after the ones Home lists', () async {
+    final bridge = FakeWidgetBridge();
+    addTearDown(bridge.dispose);
+    final api = FakeApi(
+      home: homeWith(nextUp: 'Mary Jane'),
+      birthdays: [
+        sampleBirthday(id: 'birthday-2', name: 'Mary Jane', daysUntil: 12),
+        for (var index = 0; index < 40; index++)
+          sampleBirthday(id: 'later-$index', name: 'Later $index', daysUntil: 20 + index),
+      ],
+    );
+    final container = containerWith(bridge, api: api);
+    addTearDown(container.dispose);
+
+    await container.read(homeProvider.future);
+    await pumpEventQueue();
+
+    final names = bridge.snapshots.single.birthdays.map((birthday) => birthday.name).toList();
+    expect(names, hasLength(30));
+    expect(names.take(3), ['Sarah Tan', 'Mary Jane', 'Later 0']);
+  });
+
+  test('falls back to Home when the longer list fails', () async {
+    final bridge = FakeWidgetBridge();
+    addTearDown(bridge.dispose);
+    final container = containerWith(bridge, api: NoListApi(home: homeWith(nextUp: 'Mary Jane')));
+    addTearDown(container.dispose);
+
+    await container.read(homeProvider.future);
+    await pumpEventQueue();
+
+    expect(bridge.snapshots.single.birthdays, hasLength(2));
   });
 
   test('arms a refresh just after each of the next local midnights', () async {
@@ -171,6 +216,27 @@ void main() {
     await container.read(themeModeProvider.notifier).setMode(AppThemeMode.dark);
     await pumpEventQueue();
 
+    expect(bridge.updates, 1);
+    expect(bridge.snapshots, isEmpty);
+  });
+
+  testWidgets('resuming re-arms the widgets without replacing their people', (tester) async {
+    final bridge = FakeWidgetBridge();
+    addTearDown(bridge.dispose);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          widgetBridgeProvider.overrideWithValue(bridge),
+          authControllerProvider.overrideWith(() => FakeAuthController(testUser)),
+        ],
+        child: const WidgetCoordinator(child: SizedBox.shrink()),
+      ),
+    );
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump();
+
+    expect(bridge.schedules, 1);
     expect(bridge.updates, 1);
     expect(bridge.snapshots, isEmpty);
   });

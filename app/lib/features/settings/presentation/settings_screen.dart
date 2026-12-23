@@ -131,6 +131,22 @@ class SettingsScreen extends ConsumerWidget {
               onTap: () => context.push('/settings/notifications'),
             ),
           ),
+          // Some launchers cannot place a widget for an app, and the screen
+          // would be a dead end there.
+          if (ref.watch(canAddWidgetsProvider).valueOrNull ?? false) ...[
+            const SizedBox(height: 20),
+            Text('HOME SCREEN', style: text.labelSmall),
+            const SizedBox(height: 8),
+            Card(
+              child: ListTile(
+                leading: const Icon(Icons.widgets_outlined),
+                title: Text('Home screen widgets', style: text.titleSmall),
+                subtitle: const Text('See the next birthday without opening the app'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.push('/settings/widgets'),
+              ),
+            ),
+          ],
           const SizedBox(height: 20),
           Text('APPEARANCE', style: text.labelSmall),
           const SizedBox(height: 8),

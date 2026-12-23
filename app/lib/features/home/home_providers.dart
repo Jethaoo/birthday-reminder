@@ -1,9 +1,13 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api/api_exception.dart';
+import '../../core/api/birthday_reminder_api.dart';
 import '../../core/providers.dart';
+import '../../core/widgets/widget_snapshot.dart';
+import '../../shared/models/birthday.dart';
 import '../../shared/models/home_summary.dart';
 
 /// Home data with a cached fallback so the dashboard still renders offline.
@@ -33,17 +37,8 @@ class HomeController extends AsyncNotifier<HomeSummary> {
       await cache.saveHome(summary);
       ref.invalidate(lastSyncedProvider);
       // Keep the home screen widgets on the same data the dashboard is showing.
-      // Not awaited: the dashboard should never wait on a launcher. Skipped when
-      // the session ended during the request, or the names would come back after
-      // sign-out had cleared them.
-      if (userId != null && ref.read(sessionUserIdProvider) == userId) {
-        unawaited(
-          ref.read(widgetSyncProvider).publish(
-                summary,
-                timezone: ref.read(authControllerProvider).user?.timezone ?? '',
-              ),
-        );
-      }
+      // Not awaited: the dashboard should never wait on a launcher.
+      if (userId != null) unawaited(_publishToWidgets(summary, userId));
       return summary;
     } on ApiException catch (error) {
       // An ended session is not a reason to show the last snapshot.
@@ -51,6 +46,33 @@ class HomeController extends AsyncNotifier<HomeSummary> {
       final cached = await cache.readHome();
       if (cached != null) return cached;
       rethrow;
+    }
+  }
+
+  /// Home lists only the next few people, so the widgets also get the ones after
+  /// them. Without that list they still get what Home has.
+  Future<void> _publishToWidgets(HomeSummary summary, String userId) async {
+    try {
+      var others = const <BirthdaySummary>[];
+      try {
+        final page = await ref
+            .read(apiProvider)
+            .birthdays(const BirthdayQuery(limit: WidgetSnapshot.maxBirthdays));
+        others = [for (final birthday in page.items) birthday.toSummary()];
+      } on ApiException catch (error) {
+        debugPrint('Home screen widgets get Home only: $error');
+      }
+
+      // Skipped when the session ended during the requests, or the names would
+      // come back after sign-out had cleared them.
+      if (ref.read(sessionUserIdProvider) != userId) return;
+      await ref.read(widgetSyncProvider).publish(
+            summary,
+            others: others,
+            timezone: ref.read(authControllerProvider).user?.timezone ?? '',
+          );
+    } catch (error) {
+      debugPrint('Home screen widget sync skipped: $error');
     }
   }
 
