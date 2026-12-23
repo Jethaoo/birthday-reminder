@@ -4,13 +4,16 @@ import android.content.Context
 import android.net.Uri
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
+import androidx.glance.LocalSize
 import androidx.glance.action.Action
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
+import androidx.glance.appwidget.SizeMode
 import androidx.glance.appwidget.appWidgetBackground
 import androidx.glance.appwidget.cornerRadius
 import androidx.glance.appwidget.provideContent
@@ -19,9 +22,9 @@ import androidx.glance.currentState
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Box
 import androidx.glance.layout.Column
-import androidx.glance.layout.ColumnScope
 import androidx.glance.layout.Row
 import androidx.glance.layout.Spacer
+import androidx.glance.layout.fillMaxHeight
 import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.height
@@ -29,6 +32,7 @@ import androidx.glance.layout.padding
 import androidx.glance.layout.size
 import androidx.glance.layout.width
 import androidx.glance.state.GlanceStateDefinition
+import androidx.glance.text.FontFamily
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
@@ -38,63 +42,42 @@ import com.birthdayreminder.app.R
 import es.antonborri.home_widget.HomeWidgetGlanceState
 import es.antonborri.home_widget.HomeWidgetGlanceStateDefinition
 import es.antonborri.home_widget.actionStartActivity
+import java.text.SimpleDateFormat
+import java.util.GregorianCalendar
+import java.util.Locale
 
-/**
- * The 2x2 countdown: whoever is next, and how many days away they are.
- */
+/** The 2x2 countdown: whoever is next, and how many days away they are. */
 class NextBirthdayWidget : GlanceAppWidget() {
     override val stateDefinition: GlanceStateDefinition<*>? = HomeWidgetGlanceStateDefinition()
+    override val sizeMode: SizeMode = squareSizes
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         provideContent {
             val render = WidgetRender.load(context, upcomingLimit = 1)
-            WidgetCard(palette = render.palette, onClick = openApp(context)) {
-                when {
-                    !render.signedIn -> EmptyState(
-                        context,
-                        render.palette,
-                        R.string.widget_signed_out_title,
-                        R.string.widget_signed_out_message,
-                    )
-
-                    render.upcoming.isEmpty() -> EmptyState(
-                        context,
-                        render.palette,
-                        R.string.widget_no_birthdays_title,
-                        R.string.widget_no_birthdays_message,
-                    )
-
-                    else -> NextBirthdayBody(context, render)
+            if (render.upcoming.isEmpty()) {
+                MessageCard(context, render)
+            } else {
+                WidgetCard(background = render.leadColor, onClick = openApp(context)) {
+                    NextBirthdayBody(context, render)
                 }
             }
         }
     }
 }
 
-/** The 4x2 ranked list of the three nearest birthdays. */
+/** The 4x2 list: the nearest birthday in the block, the next two beside it. */
 class NextBirthdaysWidget : GlanceAppWidget() {
     override val stateDefinition: GlanceStateDefinition<*>? = HomeWidgetGlanceStateDefinition()
+    override val sizeMode: SizeMode = wideSizes
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         provideContent {
             val render = WidgetRender.load(context, upcomingLimit = 3)
-            WidgetCard(palette = render.palette, onClick = openApp(context)) {
-                when {
-                    !render.signedIn -> EmptyState(
-                        context,
-                        render.palette,
-                        R.string.widget_signed_out_title,
-                        R.string.widget_signed_out_message,
-                    )
-
-                    render.upcoming.isEmpty() -> EmptyState(
-                        context,
-                        render.palette,
-                        R.string.widget_no_birthdays_title,
-                        R.string.widget_no_birthdays_message,
-                    )
-
-                    else -> NextBirthdaysBody(context, render)
+            if (render.upcoming.isEmpty()) {
+                MessageCard(context, render)
+            } else {
+                WidgetCard(background = render.palette.surface, onClick = openApp(context)) {
+                    NextBirthdaysBody(context, render)
                 }
             }
         }
@@ -104,27 +87,16 @@ class NextBirthdaysWidget : GlanceAppWidget() {
 /** The 4x2 "who is today, who is next" layout. */
 class TodayAndNextWidget : GlanceAppWidget() {
     override val stateDefinition: GlanceStateDefinition<*>? = HomeWidgetGlanceStateDefinition()
+    override val sizeMode: SizeMode = wideSizes
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         provideContent {
-            val render = WidgetRender.load(context, upcomingLimit = 4)
-            WidgetCard(palette = render.palette, onClick = openApp(context)) {
-                when {
-                    !render.signedIn -> EmptyState(
-                        context,
-                        render.palette,
-                        R.string.widget_signed_out_title,
-                        R.string.widget_signed_out_message,
-                    )
-
-                    render.today.isEmpty() && render.upcoming.isEmpty() -> EmptyState(
-                        context,
-                        render.palette,
-                        R.string.widget_no_birthdays_title,
-                        R.string.widget_no_birthdays_message,
-                    )
-
-                    else -> TodayAndNextBody(context, render)
+            val render = WidgetRender.load(context, upcomingLimit = Int.MAX_VALUE)
+            if (render.upcoming.isEmpty()) {
+                MessageCard(context, render)
+            } else {
+                WidgetCard(background = render.palette.surface, onClick = openApp(context)) {
+                    TodayAndNextBody(context, render)
                 }
             }
         }
@@ -141,6 +113,10 @@ private class WidgetRender(
     val today: List<Countdown>,
     val upcoming: List<Countdown>,
 ) {
+    /** The colour of the block for whoever is next. */
+    val leadColor: Color
+        get() = if (today.isEmpty()) palette.primary else palette.accent
+
     companion object {
         /**
          * Has to be called inside `provideContent`. Glance keeps a widget's
@@ -167,235 +143,361 @@ private class WidgetRender(
 
 /** Rounded card that every layout sits in. Tapping the card opens the app. */
 @Composable
-private fun WidgetCard(
-    palette: WidgetPalette,
-    onClick: Action,
-    content: @Composable ColumnScope.() -> Unit,
-) {
+private fun WidgetCard(background: Color, onClick: Action, content: @Composable () -> Unit) {
     Box(
         modifier = GlanceModifier
             .fillMaxSize()
             .appWidgetBackground()
-            .background(palette.surface)
+            .background(background)
             .cornerRadius(22.dp)
             .clickable(onClick),
         contentAlignment = Alignment.TopStart,
+        content = content,
+    )
+}
+
+/** The signed-out and nothing-saved messages, on a plain card. */
+@Composable
+private fun MessageCard(context: Context, render: WidgetRender) {
+    WidgetCard(background = render.palette.surface, onClick = openApp(context)) {
+        if (render.signedIn) {
+            EmptyState(
+                context,
+                render.palette,
+                R.string.widget_no_birthdays_title,
+                R.string.widget_no_birthdays_message,
+            )
+        } else {
+            EmptyState(
+                context,
+                render.palette,
+                R.string.widget_signed_out_title,
+                R.string.widget_signed_out_message,
+            )
+        }
+    }
+}
+
+/**
+ * The solid block every layout leads with: green while counting down, coral with
+ * a cake on the day. Short widgets keep the number and the name and drop the rest.
+ */
+@Composable
+private fun CountdownBlock(
+    context: Context,
+    palette: WidgetPalette,
+    countdown: Countdown,
+    heading: String,
+    detail: String,
+    numberSize: Float,
+    modifier: GlanceModifier = GlanceModifier.fillMaxSize(),
+) {
+    val isToday = countdown.daysUntil == 0
+    val content = if (isToday) palette.onAccent else palette.onPrimary
+    val roomy = LocalSize.current.height >= ROOMY_HEIGHT
+
+    Column(
+        modifier = modifier
+            .background(if (isToday) palette.accent else palette.primary)
+            .padding(14.dp),
     ) {
-        Column(
-            modifier = GlanceModifier.fillMaxSize().padding(12.dp),
-            verticalAlignment = Alignment.Vertical.Top,
-            horizontalAlignment = Alignment.Horizontal.Start,
-            content = content,
+        if (roomy) {
+            Text(text = heading, style = textStyle(content, 12f, FontWeight.Medium), maxLines = 1)
+        }
+        Box(
+            modifier = GlanceModifier.fillMaxWidth().defaultWeight(),
+            contentAlignment = Alignment.CenterStart,
+        ) {
+            if (isToday) {
+                Text(
+                    text = CAKE,
+                    style = textStyle(content, fixedSize(context, numberSize * 0.8f)),
+                    maxLines = 1,
+                )
+            } else {
+                DayCount(context, countdown.daysUntil, content, numberSize)
+            }
+        }
+        Text(
+            text = countdown.birthday.name,
+            // Constrained to the block so a long name clips at the edge instead
+            // of pushing past it.
+            modifier = GlanceModifier.fillMaxWidth(),
+            style = textStyle(content, 15f, FontWeight.Bold),
+            maxLines = 1,
+        )
+        if (roomy) {
+            Text(
+                text = detail,
+                modifier = GlanceModifier.fillMaxWidth(),
+                style = textStyle(content, 12f),
+                maxLines = 1,
+            )
+        }
+    }
+}
+
+/** The large number with its unit beside it. */
+@Composable
+private fun DayCount(context: Context, days: Int, color: Color, size: Float) {
+    // Three digits need the room that two leave for the unit.
+    val fitted = if (days >= 100) size * 0.7f else size
+    Row(verticalAlignment = Alignment.Bottom) {
+        Text(
+            text = days.toString(),
+            style = textStyle(color, fixedSize(context, fitted), FontWeight.Bold),
+            maxLines = 1,
+        )
+        Text(
+            text = context.getString(
+                if (days == 1) R.string.widget_day_unit else R.string.widget_days_unit,
+            ),
+            modifier = GlanceModifier.padding(start = 6.dp, bottom = (fitted * 0.18f).dp),
+            style = textStyle(color, fixedSize(context, 14f), FontWeight.Medium),
+            maxLines = 1,
         )
     }
 }
 
 @Composable
 private fun NextBirthdayBody(context: Context, render: WidgetRender) {
-    val palette = render.palette
     val next = render.upcoming.first()
+    val isToday = next.daysUntil == 0
 
-    Column(
-        modifier = GlanceModifier.fillMaxSize(),
-        horizontalAlignment = Alignment.Horizontal.Start,
-    ) {
-        Text(
-            text = context.getString(R.string.widget_heading_next),
-            style = labelStyle(palette.textSecondary),
-            maxLines = 1,
-        )
-        Box(
-            modifier = GlanceModifier.fillMaxWidth().defaultWeight(),
-            contentAlignment = Alignment.Center,
-        ) {
-            Column(horizontalAlignment = Alignment.Horizontal.CenterHorizontally) {
-                // `Today` is a word, everything else is a number with its unit
-                // underneath, matching how the app labels its countdowns.
-                val isToday = next.daysUntil == 0
-                Text(
-                    text = if (isToday) {
-                        context.getString(R.string.widget_today)
-                    } else {
-                        next.daysUntil.toString()
-                    },
-                    style = if (isToday) {
-                        headlineWordStyle(palette.textPrimary)
-                    } else {
-                        headlineStyle(palette.textPrimary)
-                    },
-                    maxLines = 1,
-                )
-                if (!isToday) {
-                    Text(
-                        text = context.resources.getQuantityString(
-                            R.plurals.widget_day_label,
-                            next.daysUntil,
-                            next.daysUntil,
-                        ),
-                        style = bodyStyle(palette.textSecondary, sizeSp = 10f),
-                        maxLines = 1,
-                    )
-                }
-            }
-        }
-        Text(
-            text = next.birthday.name,
-            // Constrained to the card so a long name clips at the edge instead
-            // of pushing past it.
-            modifier = GlanceModifier.fillMaxWidth(),
-            style = bodyStyle(palette.textPrimary, sizeSp = 12f, weight = FontWeight.Medium),
-            maxLines = 1,
-        )
-    }
+    CountdownBlock(
+        context = context,
+        palette = render.palette,
+        countdown = next,
+        heading = context.getString(
+            if (isToday) R.string.widget_heading_its_today else R.string.widget_heading_next,
+        ),
+        detail = if (isToday) turnsOrDate(context, next) else dateAndAge(context, next),
+        numberSize = if (LocalSize.current.height >= ROOMY_HEIGHT) 56f else 40f,
+    )
 }
 
 @Composable
 private fun NextBirthdaysBody(context: Context, render: WidgetRender) {
     val palette = render.palette
+    val next = render.upcoming.first()
+    val rest = render.upcoming.drop(1)
+    val split = rest.isNotEmpty() && LocalSize.current.width >= SPLIT_WIDTH
+    val isToday = next.daysUntil == 0
 
-    Column(modifier = GlanceModifier.fillMaxSize()) {
-        Text(
-            text = context.getString(R.string.widget_heading_coming_up),
-            style = labelStyle(palette.textSecondary),
-            maxLines = 1,
+    Row(modifier = GlanceModifier.fillMaxSize()) {
+        CountdownBlock(
+            context = context,
+            palette = palette,
+            countdown = next,
+            heading = context.getString(
+                if (isToday) R.string.widget_today else R.string.widget_heading_next_short,
+            ),
+            detail = if (isToday) turnsOrDate(context, next) else shortDate(next.date),
+            numberSize = 44f,
+            modifier = blockModifier(split).clickable(openBirthday(context, next.birthday.id)),
         )
-        Spacer(modifier = GlanceModifier.height(6.dp))
-        render.upcoming.forEachIndexed { index, countdown ->
-            if (index > 0) Spacer(modifier = GlanceModifier.height(4.dp))
-            PersonRow(context, render, countdown)
+        if (split) {
+            Column(
+                modifier = GlanceModifier.defaultWeight().fillMaxHeight().padding(horizontal = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                rest.forEachIndexed { index, countdown ->
+                    if (index > 0) {
+                        Spacer(
+                            modifier = GlanceModifier
+                                .fillMaxWidth()
+                                .height(1.dp)
+                                .background(palette.border),
+                        )
+                    }
+                    PersonRow(
+                        context,
+                        palette,
+                        countdown,
+                        GlanceModifier.fillMaxWidth().defaultWeight(),
+                    )
+                }
+            }
         }
     }
 }
 
 @Composable
-private fun PersonRow(context: Context, render: WidgetRender, countdown: Countdown) {
-    val palette = render.palette
-    val birthday = countdown.birthday
-
+private fun PersonRow(
+    context: Context,
+    palette: WidgetPalette,
+    countdown: Countdown,
+    modifier: GlanceModifier,
+) {
     Row(
-        modifier = GlanceModifier.fillMaxWidth().clickable(openBirthday(context, birthday.id)),
-        verticalAlignment = Alignment.Vertical.CenterVertically,
+        modifier = modifier.clickable(openBirthday(context, countdown.birthday.id)),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(
-            modifier = GlanceModifier
-                .size(18.dp)
-                .background(palette.tintFor(birthday))
-                .cornerRadius(9.dp),
-            contentAlignment = Alignment.Center,
-        ) {
+        Avatar(context, palette, countdown.birthday, sizeDp = 32)
+        Spacer(modifier = GlanceModifier.width(9.dp))
+        Column(modifier = GlanceModifier.defaultWeight()) {
             Text(
-                text = birthday.initials,
-                style = bodyStyle(palette.textPrimary, sizeSp = 8f, weight = FontWeight.Bold),
+                text = countdown.birthday.name,
+                modifier = GlanceModifier.fillMaxWidth(),
+                style = textStyle(palette.textPrimary, 14f, FontWeight.Bold),
                 maxLines = 1,
             )
+            Row(modifier = GlanceModifier.fillMaxWidth()) {
+                Text(
+                    text = countdownLabel(context, countdown.daysUntil),
+                    style = textStyle(palette.accentText, 12f, FontWeight.Bold),
+                    maxLines = 1,
+                )
+                Text(
+                    text = " · ${shortDate(countdown.date)}",
+                    modifier = GlanceModifier.defaultWeight(),
+                    style = textStyle(palette.textSecondary, 12f),
+                    maxLines = 1,
+                )
+            }
         }
-        Spacer(modifier = GlanceModifier.width(8.dp))
-        Text(
-            text = birthday.name,
-            modifier = GlanceModifier.defaultWeight(),
-            style = bodyStyle(palette.textPrimary, sizeSp = 12f, weight = FontWeight.Medium),
-            maxLines = 1,
-        )
-        Text(
-            text = countdownLabel(context, countdown.daysUntil),
-            style = bodyStyle(palette.accentText, sizeSp = 11f, weight = FontWeight.Bold),
-            maxLines = 1,
-        )
     }
 }
 
 @Composable
 private fun TodayAndNextBody(context: Context, render: WidgetRender) {
     val palette = render.palette
+    val today = render.today.firstOrNull()
     val next = render.upcoming.firstOrNull { it.daysUntil > 0 }
+    val split = next != null && LocalSize.current.width >= SPLIT_WIDTH
 
-    Column(modifier = GlanceModifier.fillMaxSize()) {
-        Row(
+    Row(modifier = GlanceModifier.fillMaxSize()) {
+        if (today != null) {
+            val others = render.today.size - 1
+            CountdownBlock(
+                context = context,
+                palette = palette,
+                countdown = today,
+                heading = context.getString(R.string.widget_today),
+                detail = if (others > 0) {
+                    context.getString(R.string.widget_more_today, others)
+                } else {
+                    turnsOrDate(context, today)
+                },
+                numberSize = 44f,
+                modifier = blockModifier(split),
+            )
+        } else {
+            NobodyTodayBlock(context, palette, blockModifier(split))
+        }
+        if (next != null && split) {
+            NextUp(context, palette, next, GlanceModifier.defaultWeight().fillMaxHeight())
+        }
+    }
+}
+
+/** Most days nobody has a birthday, so this keeps the block calm and green. */
+@Composable
+private fun NobodyTodayBlock(context: Context, palette: WidgetPalette, modifier: GlanceModifier) {
+    Column(modifier = modifier.background(palette.primary).padding(14.dp)) {
+        Text(
+            text = context.getString(R.string.widget_today),
+            style = textStyle(palette.onPrimary, 12f, FontWeight.Medium),
+            maxLines = 1,
+        )
+        Spacer(modifier = GlanceModifier.defaultWeight())
+        Text(
+            text = context.getString(R.string.widget_no_birthdays_today),
             modifier = GlanceModifier.fillMaxWidth(),
-            verticalAlignment = Alignment.Vertical.CenterVertically,
-        ) {
-            Box(
-                modifier = GlanceModifier
-                    .background(palette.softPink)
-                    .cornerRadius(999.dp)
-                    .padding(horizontal = 8.dp, vertical = 4.dp),
-            ) {
-                Text(
-                    text = context.getString(R.string.widget_heading_today),
-                    style = bodyStyle(palette.accentText, sizeSp = 9f, weight = FontWeight.Bold),
-                    maxLines = 1,
-                )
-            }
-            Spacer(modifier = GlanceModifier.width(8.dp))
+            style = textStyle(palette.onPrimary, 15f, FontWeight.Bold),
+            maxLines = 2,
+        )
+    }
+}
+
+@Composable
+private fun NextUp(
+    context: Context,
+    palette: WidgetPalette,
+    next: Countdown,
+    modifier: GlanceModifier,
+) {
+    Column(modifier = modifier.padding(14.dp)) {
+        if (LocalSize.current.height >= ROOMY_HEIGHT) {
             Text(
-                text = todaySummary(context, render.today),
-                modifier = GlanceModifier.defaultWeight(),
-                style = bodyStyle(palette.textPrimary, sizeSp = 12f, weight = FontWeight.Medium),
+                text = context.getString(R.string.widget_heading_next_up),
+                style = textStyle(palette.textSecondary, 12f, FontWeight.Medium),
                 maxLines = 1,
             )
         }
-
-        // Nothing left on the calendar: the today row stands on its own rather
-        // than leaving an empty "next up" line.
-        if (next != null) {
-            Spacer(modifier = GlanceModifier.height(8.dp))
-            Spacer(
-                modifier = GlanceModifier
-                    .fillMaxWidth()
-                    .height(1.dp)
-                    .background(palette.border),
-            )
-            Spacer(modifier = GlanceModifier.height(8.dp))
-
-            Row(
-                modifier = GlanceModifier.fillMaxWidth().defaultWeight(),
-                verticalAlignment = Alignment.Vertical.CenterVertically,
-            ) {
-                Column(modifier = GlanceModifier.defaultWeight()) {
-                    Text(
-                        text = context.getString(R.string.widget_heading_next_up),
-                        style = labelStyle(palette.textSecondary),
-                        maxLines = 1,
-                    )
-                    Text(
-                        text = next.birthday.name,
-                        modifier = GlanceModifier.fillMaxWidth(),
-                        style = bodyStyle(
-                            palette.textPrimary,
-                            sizeSp = 12f,
-                            weight = FontWeight.Medium,
-                        ),
-                        maxLines = 1,
-                    )
-                }
+        Row(
+            modifier = GlanceModifier.fillMaxWidth().defaultWeight(),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Avatar(context, palette, next.birthday, sizeDp = 36)
+            Spacer(modifier = GlanceModifier.width(10.dp))
+            Column(modifier = GlanceModifier.defaultWeight()) {
                 Text(
-                    text = countdownLabel(context, next.daysUntil),
-                    style = bodyStyle(palette.accentText, sizeSp = 11f, weight = FontWeight.Bold),
+                    text = next.birthday.name,
+                    modifier = GlanceModifier.fillMaxWidth(),
+                    style = textStyle(palette.textPrimary, 15f, FontWeight.Bold),
+                    maxLines = 1,
+                )
+                Text(
+                    text = dateAndAge(context, next),
+                    modifier = GlanceModifier.fillMaxWidth(),
+                    style = textStyle(palette.textSecondary, 12f),
                     maxLines = 1,
                 )
             }
         }
+        Text(
+            text = if (next.daysUntil == 1) {
+                context.getString(R.string.widget_tomorrow)
+            } else {
+                context.getString(R.string.widget_in_days, next.daysUntil)
+            },
+            style = textStyle(palette.accentText, 15f, FontWeight.Bold),
+            maxLines = 1,
+        )
+    }
+}
+
+/** Initials on the person's tint, the same as in the app. */
+@Composable
+private fun Avatar(context: Context, palette: WidgetPalette, birthday: BirthdayFacts, sizeDp: Int) {
+    Box(
+        modifier = GlanceModifier
+            .size(sizeDp.dp)
+            .background(palette.tintFor(birthday))
+            .cornerRadius((sizeDp / 2).dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = birthday.initials,
+            style = textStyle(
+                palette.textPrimary,
+                fixedSize(context, sizeDp * 0.38f),
+                FontWeight.Bold,
+            ),
+            maxLines = 1,
+        )
     }
 }
 
 @Composable
 private fun EmptyState(context: Context, palette: WidgetPalette, titleRes: Int, messageRes: Int) {
     Column(
-        modifier = GlanceModifier.fillMaxSize(),
+        modifier = GlanceModifier.fillMaxSize().padding(14.dp),
         verticalAlignment = Alignment.Vertical.CenterVertically,
         horizontalAlignment = Alignment.Horizontal.Start,
     ) {
         Text(
             text = context.getString(titleRes),
             modifier = GlanceModifier.fillMaxWidth(),
-            style = bodyStyle(palette.textPrimary, sizeSp = 13f, weight = FontWeight.Bold),
+            style = textStyle(palette.textPrimary, 14f, FontWeight.Bold),
             maxLines = 2,
         )
         Spacer(modifier = GlanceModifier.height(4.dp))
         Text(
             text = context.getString(messageRes),
             modifier = GlanceModifier.fillMaxWidth(),
-            style = bodyStyle(palette.textSecondary, sizeSp = 11f),
+            style = textStyle(palette.textSecondary, 12f),
             maxLines = 2,
         )
     }
@@ -405,18 +507,27 @@ private fun EmptyState(context: Context, palette: WidgetPalette, titleRes: Int, 
 private fun countdownLabel(context: Context, daysUntil: Int): String = when (daysUntil) {
     0 -> context.getString(R.string.widget_today)
     1 -> context.getString(R.string.widget_tomorrow)
-    else -> context.resources.getQuantityString(R.plurals.widget_days, daysUntil, daysUntil)
+    else -> context.getString(R.string.widget_days, daysUntil)
 }
 
-/** `Sarah Tan`, `Sarah Tan +2 more`, or the empty-state line. */
-private fun todaySummary(context: Context, today: List<Countdown>): String {
-    if (today.isEmpty()) return context.getString(R.string.widget_no_birthdays_today)
-    val extra = today.size - 1
-    return if (extra == 0) {
-        today.first().birthday.name
-    } else {
-        "${today.first().birthday.name} +$extra"
-    }
+/** `Mon 28 Dec`. Always English, like the rest of the app, whatever the phone uses. */
+private fun shortDate(date: CivilDate): String = formatDate(date, "EEE d MMM")
+
+private fun formatDate(date: CivilDate, pattern: String): String =
+    SimpleDateFormat(pattern, Locale.ENGLISH)
+        .format(GregorianCalendar(date.year, date.month - 1, date.day).time)
+
+/** `28 Dec · turns 28`, or `Mon 28 Dec` when there is no age to make room for. */
+private fun dateAndAge(context: Context, countdown: Countdown): String {
+    val age = countdown.turningAge?.takeIf { it > 0 } ?: return shortDate(countdown.date)
+    val date = formatDate(countdown.date, "d MMM")
+    return "$date · ${context.getString(R.string.widget_turning, age)}"
+}
+
+/** `Turns 30` on the day, falling back to the date without a birth year. */
+private fun turnsOrDate(context: Context, countdown: Countdown): String {
+    val age = countdown.turningAge?.takeIf { it > 0 } ?: return shortDate(countdown.date)
+    return context.getString(R.string.widget_turns, age)
 }
 
 private fun openApp(context: Context): Action =
@@ -425,31 +536,49 @@ private fun openApp(context: Context): Action =
 private fun openBirthday(context: Context, id: String): Action =
     actionStartActivity<MainActivity>(context, Uri.parse("birthdayreminder://birthdays/$id"))
 
-private fun labelStyle(color: Color): TextStyle = TextStyle(
-    color = ColorProvider(color),
-    fontSize = 9.sp,
-    fontWeight = FontWeight.Bold,
-)
+/** Beside a list the block has a set width; alone it fills the card. */
+private fun blockModifier(split: Boolean): GlanceModifier =
+    if (split) GlanceModifier.width(128.dp).fillMaxHeight() else GlanceModifier.fillMaxSize()
 
-private fun headlineStyle(color: Color): TextStyle = TextStyle(
-    color = ColorProvider(color),
-    fontSize = 32.sp,
-    fontWeight = FontWeight.Bold,
-)
+/**
+ * A text size that ignores the phone's font scale. Only for the number, its unit
+ * and the initials, which sit in fixed spaces; names and dates do scale.
+ */
+private fun fixedSize(context: Context, size: Float): Float =
+    size / context.resources.configuration.fontScale
 
-/** `Today` is drawn smaller so it fits the 2x2 card without wrapping. */
-private fun headlineWordStyle(color: Color): TextStyle = TextStyle(
-    color = ColorProvider(color),
-    fontSize = 20.sp,
-    fontWeight = FontWeight.Bold,
-)
+/**
+ * Weight is asked for by font name, not with Glance's `fontWeight`: Xiaomi phones
+ * ignore the numeric weight and draw it thin, but do honour the named fonts.
+ */
+private fun textStyle(color: Color, sizeSp: Float, weight: FontWeight? = null): TextStyle =
+    TextStyle(
+        color = ColorProvider(color),
+        fontSize = sizeSp.sp,
+        fontFamily = when (weight) {
+            FontWeight.Bold -> FontFamily("sans-serif-black")
+            FontWeight.Medium -> FontFamily("sans-serif-medium")
+            else -> null
+        },
+    )
 
-private fun bodyStyle(
-    color: Color,
-    sizeSp: Float,
-    weight: FontWeight? = null,
-): TextStyle = TextStyle(
-    color = ColorProvider(color),
-    fontSize = sizeSp.sp,
-    fontWeight = weight,
+private const val CAKE = "\uD83C\uDF82"
+
+/** From this height there is room for the heading and the date line. */
+private val ROOMY_HEIGHT = 140.dp
+
+/** From this width the block fits beside a list. */
+private val SPLIT_WIDTH = 250.dp
+
+/** The sizes each layout is drawn at; the launcher shows the best fit. */
+private val squareSizes = SizeMode.Responsive(
+    setOf(DpSize(110.dp, 110.dp), DpSize(110.dp, ROOMY_HEIGHT)),
+)
+private val wideSizes = SizeMode.Responsive(
+    setOf(
+        DpSize(110.dp, 110.dp),
+        DpSize(110.dp, ROOMY_HEIGHT),
+        DpSize(SPLIT_WIDTH, 110.dp),
+        DpSize(SPLIT_WIDTH, ROOMY_HEIGHT),
+    ),
 )

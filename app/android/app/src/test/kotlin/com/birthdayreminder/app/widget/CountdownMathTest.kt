@@ -68,6 +68,14 @@ class CountdownMathTest {
     }
 
     @Test
+    fun `the countdown carries the date it counts to`() {
+        val today = CivilDate(2026, 12, 23)
+
+        assertEquals(CivilDate(2027, 1, 4), CountdownMath.countdown(person("Mary Jane", 1, 4), today).date)
+        assertEquals(today, CountdownMath.countdown(person("John Doe", 12, 23), today).date)
+    }
+
+    @Test
     fun `days between handles both directions`() {
         assertEquals(
             1,

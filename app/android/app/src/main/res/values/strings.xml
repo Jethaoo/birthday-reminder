@@ -14,9 +14,9 @@
     <string name="widget_today_and_next_label">Today &amp; next</string>
     <string name="widget_today_and_next_description">Today’s birthdays and the next one coming up</string>
 
-    <string name="widget_heading_next">NEXT BIRTHDAY</string>
-    <string name="widget_heading_coming_up">Coming up</string>
-    <string name="widget_heading_today">Today</string>
+    <string name="widget_heading_next">Next birthday</string>
+    <string name="widget_heading_next_short">Next</string>
+    <string name="widget_heading_its_today">It’s today</string>
     <string name="widget_heading_next_up">Next up</string>
     <string name="widget_no_birthdays_today">No birthdays today</string>
     <string name="widget_no_birthdays_title">No birthdays yet</string>
@@ -25,12 +25,15 @@
     <string name="widget_signed_out_message">Open the app to pick up where you left off</string>
     <string name="widget_today">Today</string>
     <string name="widget_tomorrow">Tomorrow</string>
-    <plurals name="widget_days">
-        <item quantity="one">%d day</item>
-        <item quantity="other">%d days</item>
-    </plurals>
-    <plurals name="widget_day_label">
-        <item quantity="one">day</item>
-        <item quantity="other">days</item>
-    </plurals>
+    <!-- Follows a date: "Mon 28 Dec · turns 28". -->
+    <string name="widget_turning">turns %1$d</string>
+    <!-- On its own, on the birthday. -->
+    <string name="widget_turns">Turns %1$d</string>
+    <string name="widget_more_today">+%1$d more today</string>
+    <string name="widget_in_days">In %1$d days</string>
+    <!-- Not plurals: those follow the phone's language, and one without a singular
+         would show "1 days". One day away is written as "Tomorrow". -->
+    <string name="widget_days">%1$d days</string>
+    <string name="widget_day_unit">day</string>
+    <string name="widget_days_unit">days</string>
 </resources>

@@ -5,14 +5,15 @@ without opening the app.
 
 | Widget | Size | Shows |
 | --- | --- | --- |
-| **Next birthday** | 2×2 | The day count, large, and who it belongs to |
-| **Next 3 birthdays** | 4×2 | The three nearest birthdays with their counts |
-| **Today & next** | 4×2 | Who is today, then who is next |
+| **Next birthday** | 2×2 | The day count, large, with the name, date and age |
+| **Next 3 birthdays** | 4×2 | The nearest birthday in the block, the next two beside it |
+| **Today & next** | 4×2 | Who is today in the block, then who is next |
 
 Each layout is a separate entry in the launcher's widget picker, so the user chooses by picking a
-widget. The sizes are fixed (`resizeMode="none"`); there is no configuration screen and no in-app
-setting. A widget tap opens the app — on a name it opens that person's details, anywhere else it
-opens Home.
+widget. The sizes above are the defaults and every widget can be resized: a short one drops the
+heading and the date, and a narrow 4×2 keeps only its block. There is no configuration screen and no
+in-app setting. In **Next 3 birthdays** a tap on a person opens their details; any other tap opens
+Home.
 
 ## Where the data comes from
 
@@ -80,12 +81,21 @@ is no periodic polling; `updatePeriodMillis` is `0`.
 
 ## Appearance
 
+Every widget leads with a solid block: green while counting down, coral with a cake on the day. The
+layouts are drawn at a few sizes with `SizeMode.Responsive` and the launcher shows the best fit. Dates
+are always English, like the rest of the app, even when the phone uses another language.
+
+Bold text names a heavier system font (`sans-serif-black`, `sans-serif-medium`) instead of setting
+Glance's `fontWeight`, because Xiaomi phones ignore that weight. The picker previews in
+`res/drawable-nodpi/` are plain images with sample people, so redraw them when the design changes.
+
 The widgets mirror the app's palette (`app/lib/app/theme.dart`) and follow the Appearance setting
 when it is pinned to light or dark; otherwise they follow the phone. Text is deliberately drawn in
 the system font: Glance can only resolve built-in font families, and using the bundled DM Sans and
-Fraunces would mean picture-of-text bitmaps that ignore the user's type-size setting. Avatars use the
-same initials and tints as the app, so a person looks the same in both places. Photos are not shown —
-they sit behind the bearer token.
+Fraunces would mean picture-of-text bitmaps that ignore the user's type-size setting. The day count
+and the initials keep a fixed size, because they sit in fixed spaces; names and dates follow the
+type-size setting. Avatars use the same initials and tints as the app, so a person looks the same in
+both places. Photos are not shown — they sit behind the bearer token.
 
 ## Code map
 
