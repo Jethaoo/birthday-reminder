@@ -120,6 +120,16 @@ void main() {
     });
   });
 
+  group('midnightRefreshes', () {
+    test('rolls over the end of a month and a year', () {
+      final times = midnightRefreshes(DateTime(2026, 12, 31, 22, 15));
+
+      expect(times, hasLength(30));
+      expect(times.first, DateTime(2027, 1, 1, 0, 5));
+      expect(times.last, DateTime(2027, 1, 30, 0, 5));
+    });
+  });
+
   group('widgetRoute', () {
     test('maps the card tap to Home', () {
       expect(widgetRoute(Uri.parse('birthdayreminder://home')), '/home');

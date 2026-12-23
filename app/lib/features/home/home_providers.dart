@@ -27,18 +27,23 @@ class HomeController extends AsyncNotifier<HomeSummary> {
   Future<HomeSummary> _load() async {
     final api = ref.read(apiProvider);
     final cache = ref.read(cacheStoreProvider);
+    final userId = ref.read(sessionUserIdProvider);
     try {
       final summary = await api.home();
       await cache.saveHome(summary);
       ref.invalidate(lastSyncedProvider);
       // Keep the home screen widgets on the same data the dashboard is showing.
-      // Not awaited: the dashboard should never wait on a launcher.
-      unawaited(
-        ref.read(widgetSyncProvider).publish(
-              summary,
-              timezone: ref.read(authControllerProvider).user?.timezone ?? '',
-            ),
-      );
+      // Not awaited: the dashboard should never wait on a launcher. Skipped when
+      // the session ended during the request, or the names would come back after
+      // sign-out had cleared them.
+      if (userId != null && ref.read(sessionUserIdProvider) == userId) {
+        unawaited(
+          ref.read(widgetSyncProvider).publish(
+                summary,
+                timezone: ref.read(authControllerProvider).user?.timezone ?? '',
+              ),
+        );
+      }
       return summary;
     } on ApiException catch (error) {
       // An ended session is not a reason to show the last snapshot.

@@ -33,6 +33,16 @@ class WidgetSync {
     }
   }
 
+  /// Redraws the widgets from what they already have, for a change that is not
+  /// about the birthdays, such as the appearance.
+  Future<void> redraw() async {
+    try {
+      await _bridge.updateAll();
+    } catch (error) {
+      debugPrint('Home screen widget redraw skipped: $error');
+    }
+  }
+
   /// Forgets the snapshot, so a signed-out phone never shows names on the home
   /// screen.
   Future<void> clear() async {

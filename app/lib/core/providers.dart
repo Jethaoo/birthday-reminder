@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -88,6 +90,8 @@ class ThemeModeController extends Notifier<AppThemeMode> {
   Future<void> setMode(AppThemeMode mode) async {
     state = mode;
     await ref.read(cacheStoreProvider).saveThemeMode(mode);
+    // The home screen widgets read the saved choice when they draw.
+    unawaited(ref.read(widgetSyncProvider).redraw());
   }
 }
 
