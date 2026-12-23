@@ -15,6 +15,7 @@ import androidx.glance.appwidget.appWidgetBackground
 import androidx.glance.appwidget.cornerRadius
 import androidx.glance.appwidget.provideContent
 import androidx.glance.background
+import androidx.glance.currentState
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Box
 import androidx.glance.layout.Column
@@ -34,8 +35,8 @@ import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import com.birthdayreminder.app.MainActivity
 import com.birthdayreminder.app.R
+import es.antonborri.home_widget.HomeWidgetGlanceState
 import es.antonborri.home_widget.HomeWidgetGlanceStateDefinition
-import es.antonborri.home_widget.HomeWidgetPlugin
 import es.antonborri.home_widget.actionStartActivity
 
 /**
@@ -45,8 +46,8 @@ class NextBirthdayWidget : GlanceAppWidget() {
     override val stateDefinition: GlanceStateDefinition<*>? = HomeWidgetGlanceStateDefinition()
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val render = WidgetRender.load(context, upcomingLimit = 1)
         provideContent {
+            val render = WidgetRender.load(context, upcomingLimit = 1)
             WidgetCard(palette = render.palette, onClick = openApp(context)) {
                 when {
                     !render.signedIn -> EmptyState(
@@ -75,8 +76,8 @@ class NextBirthdaysWidget : GlanceAppWidget() {
     override val stateDefinition: GlanceStateDefinition<*>? = HomeWidgetGlanceStateDefinition()
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val render = WidgetRender.load(context, upcomingLimit = 3)
         provideContent {
+            val render = WidgetRender.load(context, upcomingLimit = 3)
             WidgetCard(palette = render.palette, onClick = openApp(context)) {
                 when {
                     !render.signedIn -> EmptyState(
@@ -105,8 +106,8 @@ class TodayAndNextWidget : GlanceAppWidget() {
     override val stateDefinition: GlanceStateDefinition<*>? = HomeWidgetGlanceStateDefinition()
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val render = WidgetRender.load(context, upcomingLimit = 4)
         provideContent {
+            val render = WidgetRender.load(context, upcomingLimit = 4)
             WidgetCard(palette = render.palette, onClick = openApp(context)) {
                 when {
                     !render.signedIn -> EmptyState(
@@ -141,8 +142,15 @@ private class WidgetRender(
     val upcoming: List<Countdown>,
 ) {
     companion object {
+        /**
+         * Has to be called inside `provideContent`. Glance keeps a widget's
+         * composition alive for about 45 seconds and only recomposes it on an
+         * update, so anything read before `provideContent` would stay on screen,
+         * including the names after a sign-out.
+         */
+        @Composable
         fun load(context: Context, upcomingLimit: Int): WidgetRender {
-            val prefs = HomeWidgetPlugin.getData(context)
+            val prefs = currentState<HomeWidgetGlanceState>().preferences
             val raw = prefs.getString(WidgetSnapshot.KEY, null)
             val snapshot = WidgetSnapshot.parse(raw)
             val today = CivilDate.now()

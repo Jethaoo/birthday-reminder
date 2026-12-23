@@ -41,10 +41,7 @@ class FakeWidgetBridge implements WidgetBridge {
     schedules++;
     scheduledTimes
       ..clear()
-      ..addAll([
-        for (var night = 1; night <= 3; night++)
-          DateTime(from.year, from.month, from.day + night, 0, 5),
-      ]);
+      ..addAll(midnightRefreshes(from));
   }
 
   @override

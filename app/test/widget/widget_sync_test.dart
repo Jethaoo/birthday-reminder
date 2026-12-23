@@ -1,10 +1,14 @@
+import 'dart:async';
+
 import 'package:birthday_reminder/app/theme.dart';
 import 'package:birthday_reminder/app/widget_coordinator.dart';
 import 'package:birthday_reminder/app/router.dart';
 import 'package:birthday_reminder/core/providers.dart';
+import 'package:birthday_reminder/core/widgets/widget_bridge.dart';
 import 'package:birthday_reminder/features/home/home_providers.dart';
 import 'package:birthday_reminder/shared/models/birthday.dart';
 import 'package:birthday_reminder/shared/models/home_summary.dart';
+import 'package:birthday_reminder/shared/models/user_settings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -43,6 +47,21 @@ HomeSummary homeWith({required String nextUp}) => HomeSummary(
         today: 1,
       ),
     );
+
+/// Holds the Home response back until [release], like a slow connection.
+class SlowHomeApi extends FakeApi {
+  SlowHomeApi({super.home});
+
+  final _gate = Completer<void>();
+
+  void release() => _gate.complete();
+
+  @override
+  Future<HomeSummary> home() async {
+    await _gate.future;
+    return super.home();
+  }
+}
 
 ProviderContainer containerWith(FakeWidgetBridge bridge, {FakeApi? api}) {
   return ProviderContainer(
@@ -89,12 +108,13 @@ void main() {
     await container.read(homeProvider.future);
     await pumpEventQueue();
 
-    expect(bridge.scheduledTimes, hasLength(3));
+    expect(bridge.scheduledTimes, hasLength(refreshNights));
     expect(
       bridge.scheduledTimes.map((time) => '${time.hour}:${time.minute}').toSet(),
       {'0:5'},
     );
-    expect(bridge.scheduledTimes.first.day, DateTime.now().day + 1);
+    final now = DateTime.now();
+    expect(bridge.scheduledTimes.first, DateTime(now.year, now.month, now.day + 1, 0, 5));
   });
 
   test('a failed widget write never breaks the Home screen', () async {
@@ -123,6 +143,36 @@ void main() {
     expect(bridge.snapshots, isEmpty);
     expect(bridge.cancels, 1);
     expect(bridge.updates, 2);
+  });
+
+  test('Home finishing after sign-out does not put the names back', () async {
+    final bridge = FakeWidgetBridge();
+    addTearDown(bridge.dispose);
+    final api = SlowHomeApi(home: homeWith(nextUp: 'Alex Lim'));
+    final container = containerWith(bridge, api: api);
+    addTearDown(container.dispose);
+
+    container.listen(homeProvider, (_, _) {});
+    await pumpEventQueue();
+    await container.read(authControllerProvider.notifier).signOut(notifyServer: false);
+    api.release();
+    await pumpEventQueue();
+
+    expect(bridge.cleared, isTrue);
+    expect(bridge.snapshots, isEmpty);
+  });
+
+  test('changing the appearance redraws the widgets', () async {
+    final bridge = FakeWidgetBridge();
+    addTearDown(bridge.dispose);
+    final container = containerWith(bridge);
+    addTearDown(container.dispose);
+
+    await container.read(themeModeProvider.notifier).setMode(AppThemeMode.dark);
+    await pumpEventQueue();
+
+    expect(bridge.updates, 1);
+    expect(bridge.snapshots, isEmpty);
   });
 
   testWidgets('a widget tap opens the person it points at', (tester) async {

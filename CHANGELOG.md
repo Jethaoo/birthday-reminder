@@ -65,6 +65,11 @@ Each entry names the part of the monorepo it affects: **backend**, **app** or **
 
 ### Fixed
 
+- **app:** The home screen widgets redraw with new data straight away. An update within about 45
+  seconds of the previous one was ignored, so names could stay visible after signing out.
+- **app:** Home finishing its load after a sign-out no longer puts names back on the widgets.
+- **app:** The widget countdown keeps moving for 30 nights without opening the app, up from three.
+- **app:** Changing the Appearance setting updates the widgets immediately.
 - **backend:** Password reset could not be completed: the emailed link pointed at a page the Worker
   did not serve. The Worker now serves `GET /reset-password`, a small page that sets the new password
   (no caching, no referrer, strict CSP, token removed from the address bar).

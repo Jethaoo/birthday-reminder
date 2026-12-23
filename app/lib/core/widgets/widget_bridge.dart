@@ -32,6 +32,18 @@ String? widgetRoute(Uri? uri) {
   return null;
 }
 
+/// How many nights of refreshes are armed each time the app publishes.
+///
+/// The plugin stops once the list runs out, so this is how long the countdown
+/// keeps moving on a phone where the app is never opened.
+const refreshNights = 30;
+
+/// Just after each of the next [refreshNights] local midnights.
+List<DateTime> midnightRefreshes(DateTime from) => [
+      for (var night = 1; night <= refreshNights; night++)
+        DateTime(from.year, from.month, from.day + night, 0, 5),
+    ];
+
 /// What the app needs from the platform to keep the widgets up to date.
 ///
 /// Kept behind an interface so tests (and non-Android builds) never touch the
@@ -44,7 +56,7 @@ abstract class WidgetBridge {
 
   Future<void> updateAll();
 
-  /// Arms a refresh for each of the next few local midnights.
+  /// Arms a refresh for each of the [midnightRefreshes].
   Future<void> scheduleRefreshes(DateTime from);
 
   Future<void> cancelRefreshes();
@@ -85,14 +97,11 @@ class HomeWidgetBridge implements WidgetBridge {
   }
 
   /// Nothing is drawn from a live clock, so the only refresh the widgets need is
-  /// one just after each local midnight. A few nights are armed at a time so a
-  /// missed alarm heals itself.
+  /// one just after each local midnight. Many nights are armed at a time so a
+  /// missed alarm heals itself and the countdown survives weeks without the app.
   @override
-  Future<void> scheduleRefreshes(DateTime from, {int nights = 3}) async {
-    final times = <DateTime>[
-      for (var night = 1; night <= nights; night++)
-        DateTime(from.year, from.month, from.day + night, 0, 5),
-    ];
+  Future<void> scheduleRefreshes(DateTime from) async {
+    final times = midnightRefreshes(from);
 
     for (final name in _widgetClassNames) {
       await _guard(

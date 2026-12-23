@@ -31,8 +31,8 @@ never talks to the API.
 The tradeoff is latency for data changes. A birthday added on another device appears once this app
 next loads Home, because that is when a fresh snapshot is written. The snapshot holds up to six
 entries: today's birthdays plus Home's five upcoming birthdays, nearest first. A phone that is not
-opened for several days still shows correct counts; once nothing upcoming is left, the widget falls
-back to its empty state.
+opened for weeks still shows correct counts for those people. A birthday that passes in the meantime
+counts down to next year, and anyone beyond the six appears once the app is opened again.
 
 ## Snapshot contract
 
@@ -68,10 +68,11 @@ Rules the native side relies on:
 | --- | --- |
 | Home loads, or a birthday is added, edited or deleted | There are new facts to publish |
 | Just after each local midnight | Flips today/tomorrow and steps every count down |
+| The Appearance setting changes | The widgets draw with the new palette |
 | The app resumes | Re-arms the midnight alarms a force-stop or battery sweep can drop |
 | Reboot or app update | The plugin's scheduled-update receiver re-arms them |
 
-The midnight refreshes are armed three nights ahead through `HomeWidget.scheduleWidgetUpdates`, so a
+The midnight refreshes are armed 30 nights ahead through `HomeWidget.scheduleWidgetUpdates`, so a
 single missed alarm heals itself. They are deliberately *inexact*: the app does not request
 `SCHEDULE_EXACT_ALARM`, so Android may deliver a midnight refresh a few minutes late — harmless
 here, because the number drawn comes from the date at render time rather than from the alarm. There
