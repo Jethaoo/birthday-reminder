@@ -5,13 +5,13 @@ without opening the app.
 
 | Widget | Size | Shows |
 | --- | --- | --- |
-| **Next birthday** | 2×2 | The day count, large, with the name, date and age |
-| **Next 3 birthdays** | 4×2 | The nearest birthday in the block, the next two beside it |
-| **Today & next** | 4×2 | Who is today in the block, then who is next |
+| **Next birthday** | 2×2 | A calendar page: the date, a large day count, the name and age |
+| **Next 3 birthdays** | 4×2 | The nearest birthday on the page, the next two beside it |
+| **Today & next** | 4×2 | Who is today on the page, then who is next |
 
 Each layout is a separate entry in the launcher's widget picker, so the user chooses by picking a
 widget. The sizes above are the defaults and every widget can be resized: a short one drops the
-heading and the date, and a narrow 4×2 keeps only its block. There is no configuration screen.
+heading and the age, and a narrow 4×2 keeps only its page. There is no configuration screen.
 **Settings → Home screen widgets** shows each one and can ask Android to place it; the row is hidden
 when the launcher does not support that. Android never reports whether the user accepted, so the page
 checks which widgets are placed each time the app resumes. In **Next 3 birthdays** a tap on a person opens their details; any other tap opens
@@ -83,9 +83,10 @@ is no periodic polling; `updatePeriodMillis` is `0`.
 
 ## Appearance
 
-Every widget leads with a solid block: the palette's main colour while counting down, its birthday
-colour with a cake on the day. The layouts are drawn at a few sizes with `SizeMode.Responsive` and the launcher shows the best fit. Dates
-are always English, like the rest of the app, even when the phone uses another language.
+Every widget leads with a calendar page: a strip with the date in the palette's main colour, then the
+count. On the day the strip takes the birthday colour and a cake replaces the count. The layouts are
+drawn at a few sizes with `SizeMode.Responsive` and the launcher shows the best fit. Dates are always
+English, like the rest of the app, even when the phone uses another language.
 
 Bold text names a heavier system font (`sans-serif-black`, `sans-serif-medium`) instead of setting
 Glance's `fontWeight`, because Xiaomi phones ignore that weight. The picker previews in

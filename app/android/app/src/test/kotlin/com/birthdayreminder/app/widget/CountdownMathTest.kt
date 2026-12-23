@@ -129,10 +129,9 @@ class CountdownMathTest {
     }
 
     @Test
-    fun `initials and tints follow the app's avatar rules`() {
+    fun `initials follow the app's avatar rules`() {
         assertEquals("ST", person("Sarah Tan", 9, 30).initials)
         assertEquals("S", person("Sarah", 9, 30).initials)
         assertEquals("?", person("   ", 9, 30).initials)
-        assertEquals("Sarah Tan".sumOf { it.code }, person("Sarah Tan", 9, 30).colorSeed)
     }
 }

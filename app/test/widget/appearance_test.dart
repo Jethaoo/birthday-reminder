@@ -96,4 +96,19 @@ void main() {
     expect(tester.takeException(), isNull);
     semantics.dispose();
   });
+
+  test('a look read before launch is there from the first frame', () {
+    final container = ProviderContainer(
+      overrides: [
+        savedLookProvider.overrideWithValue(
+          (mode: AppThemeMode.dark, palette: PaletteChoice.redBlack),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    // Synchronously, so the launch sequence never shows the default first.
+    expect(container.read(themeModeProvider), AppThemeMode.dark);
+    expect(container.read(paletteChoiceProvider), PaletteChoice.redBlack);
+  });
 }

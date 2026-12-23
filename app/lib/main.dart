@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'app/app.dart';
 import 'core/notifications/push_service.dart';
 import 'core/providers.dart';
+import 'core/storage/cache_store.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -30,9 +31,17 @@ Future<void> main() async {
     debugPrint('Push notifications unavailable: $error');
   }
 
+  // Read first, so the launch sequence starts in the chosen colours instead of
+  // switching to them halfway through.
+  final cache = CacheStore();
+  final look = (mode: await cache.readThemeMode(), palette: await cache.readPalette());
+
   runApp(
     ProviderScope(
-      overrides: [pushServiceProvider.overrideWithValue(push)],
+      overrides: [
+        pushServiceProvider.overrideWithValue(push),
+        savedLookProvider.overrideWithValue(look),
+      ],
       child: const BirthdayReminderApp(),
     ),
   );

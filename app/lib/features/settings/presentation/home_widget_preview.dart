@@ -37,33 +37,34 @@ class HomeWidgetPreview extends StatelessWidget {
               // The widgets use the phone's own font rather than the app's.
               style: TextStyle(fontFamily: 'Roboto', color: palette.textPrimary, height: 1.2),
               child: switch (kind) {
-                HomeWidgetKind.nextBirthday => const _Block(
-                    heading: 'Next birthday',
+                HomeWidgetKind.nextBirthday => const _Page(
+                    strip: 'Mon 28 Dec',
                     days: 5,
                     name: 'Mary Jane',
-                    detail: '28 Dec · turns 28',
-                    numberSize: 56,
+                    detail: 'Turns 28',
                   ),
                 HomeWidgetKind.nextBirthdays => const Row(
                     children: [
                       SizedBox(
-                        width: 128,
-                        child: _Block(
-                          heading: 'Next',
+                        width: 134,
+                        child: _Page(
+                          strip: 'Mon 28 Dec',
                           days: 5,
                           name: 'Mary Jane',
-                          detail: 'Mon 28 Dec',
+                          detail: 'Turns 28',
                         ),
                       ),
+                      VerticalDivider(width: 1),
                       Expanded(child: _ComingUp()),
                     ],
                   ),
                 HomeWidgetKind.todayAndNext => const Row(
                     children: [
                       SizedBox(
-                        width: 128,
-                        child: _Block(heading: 'Today', name: 'John Doe', detail: 'Turns 30'),
+                        width: 134,
+                        child: _Page(strip: 'Today', name: 'John Doe', detail: 'Turns 30'),
                       ),
+                      VerticalDivider(width: 1),
                       Expanded(child: _NextUp()),
                     ],
                   ),
@@ -76,67 +77,72 @@ class HomeWidgetPreview extends StatelessWidget {
   }
 }
 
-/// The solid block: green with a count, or coral with a cake when [days] is null.
-class _Block extends StatelessWidget {
-  const _Block({
-    required this.heading,
-    required this.name,
-    required this.detail,
-    this.days,
-    this.numberSize = 44,
-  });
+/// The calendar page: a count, or a cake under the birthday colour when [days]
+/// is null.
+class _Page extends StatelessWidget {
+  const _Page({required this.strip, required this.name, required this.detail, this.days});
 
-  final String heading;
+  final String strip;
   final String name;
   final String detail;
   final int? days;
-  final double numberSize;
 
   @override
   Widget build(BuildContext context) {
     final palette = paletteOf(context);
     final isToday = days == null;
 
-    return Container(
-      color: isToday ? palette.celebration : palette.primary,
-      padding: const EdgeInsets.all(14),
-      child: DefaultTextStyle.merge(
-        style: TextStyle(
-          color: isToday ? palette.onCelebration : palette.onPrimary,
-          fontSize: 12,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(heading, style: const TextStyle(fontWeight: FontWeight.w500)),
-            Expanded(
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: isToday
-                    ? const Text('🎂', style: TextStyle(fontSize: 35))
-                    : Text.rich(
-                        TextSpan(
-                          text: '$days',
-                          style: TextStyle(
-                            fontSize: numberSize,
-                            fontWeight: FontWeight.w900,
-                            height: 1,
-                          ),
-                          children: const [
-                            TextSpan(
-                              text: ' days',
-                              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
-                            ),
-                          ],
-                        ),
-                      ),
-              ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Container(
+          color: isToday ? palette.celebration : palette.primary,
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          child: Text(
+            strip,
+            style: TextStyle(
+              color: isToday ? palette.onCelebration : palette.onPrimary,
+              fontSize: 13,
+              fontWeight: FontWeight.w900,
             ),
-            Text(name, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w900)),
-            Text(detail),
-          ],
+          ),
         ),
-      ),
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(14, 2, 8, 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: isToday
+                        ? const Text('🎂', style: TextStyle(fontSize: 34))
+                        : Text.rich(
+                            TextSpan(
+                              text: '$days',
+                              style: const TextStyle(
+                                fontSize: 48,
+                                fontWeight: FontWeight.w900,
+                                height: 1,
+                              ),
+                              children: const [
+                                TextSpan(
+                                  text: ' days',
+                                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
+                                ),
+                              ],
+                            ),
+                          ),
+                  ),
+                ),
+                Text(name, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w900)),
+                Text(detail, style: TextStyle(fontSize: 12, color: palette.textSecondary)),
+              ],
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -158,7 +164,7 @@ class _ComingUp extends StatelessWidget {
               tint: palette.tint,
               name: 'Siti Hassan',
               highlight: '12 days',
-              detail: ' · Mon 4 Jan',
+              detail: ' · 4 Jan',
             ),
           ),
           Divider(color: palette.border),
@@ -168,7 +174,7 @@ class _ComingUp extends StatelessWidget {
               tint: palette.tint,
               name: 'Raj Kumar',
               highlight: '35 days',
-              detail: ' · Wed 27 Jan',
+              detail: ' · 27 Jan',
             ),
           ),
         ],
@@ -203,14 +209,7 @@ class _NextUp extends StatelessWidget {
               tint: palette.tint,
               name: 'Mary Jane',
               detail: '28 Dec · turns 28',
-            ),
-          ),
-          Text(
-            'In 5 days',
-            style: TextStyle(
-              color: palette.primary,
-              fontSize: 15,
-              fontWeight: FontWeight.w900,
+              footer: 'In 5 days',
             ),
           ),
         ],
@@ -226,6 +225,7 @@ class _Person extends StatelessWidget {
     required this.name,
     required this.detail,
     this.highlight,
+    this.footer,
   });
 
   final String initials;
@@ -233,6 +233,7 @@ class _Person extends StatelessWidget {
   final String name;
   final String detail;
   final String? highlight;
+  final String? footer;
 
   @override
   Widget build(BuildContext context) {
@@ -277,6 +278,15 @@ class _Person extends StatelessWidget {
                 ),
                 maxLines: 1,
               ),
+              if (footer != null)
+                Text(
+                  footer!,
+                  style: TextStyle(
+                    color: palette.primary,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
             ],
           ),
         ),

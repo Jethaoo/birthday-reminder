@@ -47,8 +47,10 @@ Each entry names the part of the monorepo it affects: **backend**, **app** or **
 - **app:** Settings, sign-in, sign-up, the one-time birthday and contact import follow the same design.
 - **app:** New typefaces (Archivo) and squarer corners, the first step of a redesign. Small grey and
   coloured text now meets a 4.5:1 contrast ratio in every palette.
-- **app:** The home screen widgets have a bolder design: a solid block with a large day count that turns
-  coral with a cake on the birthday, larger text, and the date and age where there is room.
+- **app:** The home screen widgets are redesigned as calendar pages: the date in a coloured strip above a
+  large day count. On the birthday the strip changes colour and a cake replaces the count.
+- **app:** New launcher icon and launch mark: a cake on a calendar page. The launch sequence starts in the
+  chosen colours instead of switching to them partway through.
 - **app:** The home screen widgets can be resized, and the widget picker shows a preview of each one.
 - **app:** The Android build uses Gradle 9.5.0, Android Gradle Plugin 9.3.1 and Kotlin 2.4.20, which
   current stable Flutter requires. `flutter_timezone` moves to 5.1.1 for the same reason.

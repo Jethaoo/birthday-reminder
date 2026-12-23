@@ -87,9 +87,15 @@ final connectivityProvider = StreamProvider<bool>((ref) {
   );
 });
 
+/// The saved mode and colours, when they were read before the app started, so its
+/// first frame already has them. Null means the controllers read them themselves.
+final savedLookProvider = Provider<({AppThemeMode mode, PaletteChoice palette})?>((ref) => null);
+
 class ThemeModeController extends Notifier<AppThemeMode> {
   @override
   AppThemeMode build() {
+    final saved = ref.watch(savedLookProvider);
+    if (saved != null) return saved.mode;
     Future.microtask(_restore);
     return AppThemeMode.system;
   }
@@ -115,6 +121,8 @@ class PaletteController extends Notifier<PaletteChoice> {
 
   @override
   PaletteChoice build() {
+    final saved = ref.watch(savedLookProvider);
+    if (saved != null) return saved.palette;
     Future.microtask(_restore);
     return PaletteChoice.fallback;
   }

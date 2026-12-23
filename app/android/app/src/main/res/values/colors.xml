@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Launcher icon background: the app's deep green brand colour. -->
-    <color name="ic_launcher_background">#293D32</color>
+    <!-- Launcher icon background: the default palette teal. -->
+    <color name="ic_launcher_background">#0A6870</color>
     <!-- The app's own background, so the launch window, the launch sequence and
          the app itself are one continuous surface. Matches the default palette
          in light mode; values-night overrides it. -->

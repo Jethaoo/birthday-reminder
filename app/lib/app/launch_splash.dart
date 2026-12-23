@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 
 import 'theme.dart';
 
-/// The launch sequence from the Figma design: the app mark fades and scales in,
+/// The launch sequence: the app mark fades and scales in,
 /// holds, then scales up and fades as the screen underneath settles into place.
 ///
 /// Two deliberate departures from the generated code:
@@ -202,106 +202,33 @@ class _LaunchSplashState extends State<LaunchSplash> with TickerProviderStateMix
   }
 }
 
-/// The 112 × 112 rounded-square mark from the design: the same artwork as the
-/// launcher icon, so the native launch screen and this one agree.
+/// The 112 × 112 mark: the same calendar page and cake as the launcher icon, in
+/// the same fixed colours, so the native launch screen and this one agree.
 class BirthdayAppIcon extends StatelessWidget {
   const BirthdayAppIcon({super.key});
+
+  static const teal = Color(0xFF0A6870);
+  static const pink = Color(0xFFFF9DBB);
 
   @override
   Widget build(BuildContext context) {
     return Container(
       width: 112,
       height: 112,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(32),
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFF405B47), Color(0xFF24392D)],
-        ),
-        boxShadow: const [
-          BoxShadow(color: Color(0x18293D32), offset: Offset(0, 12), blurRadius: 28),
-        ],
-      ),
-      foregroundDecoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(32),
-        border: Border.all(color: const Color(0x18FFFFFF), width: 0.7),
-      ),
+      decoration: BoxDecoration(color: teal, borderRadius: BorderRadius.circular(30)),
       alignment: Alignment.center,
-      child: const CustomPaint(size: Size(96, 96), painter: _BirthdayCakePainter()),
+      child: Container(
+        width: 68,
+        height: 68,
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(13)),
+        child: const Column(
+          children: [
+            ColoredBox(color: pink, child: SizedBox(width: 68, height: 17)),
+            Expanded(child: Center(child: Icon(Icons.cake, size: 44, color: teal))),
+          ],
+        ),
+      ),
     );
   }
-}
-
-/// Draws the original SVG paths directly in Flutter, in the icon's own colours:
-/// the mark is the same in light and dark, like the launcher icon.
-class _BirthdayCakePainter extends CustomPainter {
-  const _BirthdayCakePainter();
-
-  static const coral = Color(0xFFFB8269);
-  static const cream = Color(0xFFF8F8F4);
-  static const paleGreen = Color(0xFFE6F0DC);
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    canvas.save();
-    canvas.scale(size.width / 120, size.height / 120);
-
-    final fill = Paint()..style = PaintingStyle.fill;
-
-    // Candle flame.
-    final flame = Path()
-      ..moveTo(60, 16)
-      ..cubicTo(50, 28, 51, 33, 60, 35)
-      ..cubicTo(69, 33, 70, 28, 60, 16)
-      ..close();
-
-    canvas.drawPath(flame, fill..color = coral);
-
-    // Candle.
-    final stroke = Paint()
-      ..color = cream
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 5
-      ..strokeCap = StrokeCap.round;
-
-    canvas.drawLine(const Offset(60, 41), const Offset(60, 58), stroke);
-
-    // Cake body.
-    final cake = Path()
-      ..moveTo(33, 65)
-      ..cubicTo(33, 60, 37, 56, 42, 56)
-      ..lineTo(78, 56)
-      ..cubicTo(83, 56, 87, 60, 87, 65)
-      ..lineTo(87, 89)
-      ..lineTo(33, 89)
-      ..close();
-
-    canvas.drawPath(cake, fill..color = paleGreen);
-
-    // Coral frosting.
-    final frosting = Path()
-      ..moveTo(33, 68)
-      ..cubicTo(38, 68, 38, 76, 44, 76)
-      ..cubicTo(50, 76, 50, 68, 55, 68)
-      ..cubicTo(60, 68, 60, 76, 66, 76)
-      ..cubicTo(72, 76, 72, 68, 77, 68)
-      ..cubicTo(82, 68, 82, 76, 87, 76)
-      ..lineTo(87, 65)
-      ..cubicTo(87, 60, 83, 56, 78, 56)
-      ..lineTo(42, 56)
-      ..cubicTo(37, 56, 33, 60, 33, 65)
-      ..close();
-
-    canvas.drawPath(frosting, fill..color = coral);
-
-    // Cake stand.
-    stroke.color = paleGreen;
-    canvas.drawLine(const Offset(27, 91), const Offset(93, 91), stroke);
-
-    canvas.restore();
-  }
-
-  @override
-  bool shouldRepaint(covariant _BirthdayCakePainter oldDelegate) => false;
 }
