@@ -107,8 +107,8 @@ export function CropPhotoScreen() {
             Reset
           </span>
           <span
-            className="flex-1 rounded-[14px] py-3.5 text-center text-[15px] font-bold"
-            style={{ background: light.accent, color: '#2A1613' }}
+            className="flex-1 rounded-[10px] py-3.5 text-center text-[15px] font-bold"
+            style={{ background: light.celebration, color: light.onCelebration }}
           >
             Use photo
           </span>
@@ -140,7 +140,7 @@ function SheetRow({ icon, title, subtitle }: { icon: string; title: string; subt
     <div className="flex items-center gap-3.5 px-1 py-2.5">
       <span
         className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-[16px]"
-        style={{ background: light.softGreen }}
+        style={{ background: light.tint }}
       >
         {icon}
       </span>
@@ -185,25 +185,25 @@ export function PhotoSourceSheet() {
           <div className="mt-5 flex flex-col items-center">
             <span
               className="grid h-[84px] w-[84px] place-items-center rounded-full text-[27px] font-bold"
-              style={{ background: light.avatarTints[0], color: light.textPrimary }}
+              style={{ background: light.tint, color: light.textPrimary }}
             >
               ?
             </span>
-            <span className="mt-2.5 text-[13px] font-bold" style={{ color: light.accentText }}>
+            <span className="mt-2.5 text-[13px] font-bold" style={{ color: light.primary }}>
               Add photo
             </span>
           </div>
           <div className="mt-4 space-y-3">
             <div
-              className="h-[52px] rounded-[14px]"
+              className="h-[52px] rounded-[10px]"
               style={{ background: light.surface, border: `1px solid ${light.border}` }}
             />
             <div
-              className="h-[52px] rounded-[14px]"
+              className="h-[52px] rounded-[10px]"
               style={{ background: light.surface, border: `1px solid ${light.border}` }}
             />
             <div
-              className="h-[52px] rounded-[14px]"
+              className="h-[52px] rounded-[10px]"
               style={{ background: light.surface, border: `1px solid ${light.border}` }}
             />
           </div>

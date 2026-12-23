@@ -1,16 +1,13 @@
 import type { ReactNode } from 'react'
+import { ageOf, type Person } from './data'
 import { countdownLabel, light, radius, reminderLabel, typography, type Palette } from './theme'
-import type { Person } from './data'
-
-export const tintOf = (person: Pick<Person, 'tint'>, palette: Palette = light) =>
-  palette.avatarTints[person.tint % palette.avatarTints.length]
 
 export function Avatar({
   person,
   size = 48,
   palette = light,
 }: {
-  person: Pick<Person, 'initials' | 'tint'>
+  person: Pick<Person, 'initials'>
   size?: number
   palette?: Palette
 }) {
@@ -20,7 +17,7 @@ export function Avatar({
       style={{
         width: size,
         height: size,
-        background: tintOf(person, palette),
+        background: palette.tint,
         color: palette.textPrimary,
         fontSize: Math.round(size * 0.32),
       }}
@@ -31,15 +28,63 @@ export function Avatar({
   )
 }
 
-export function Pill({ children, palette = light, tone = 'pink' }: { children: ReactNode; palette?: Palette; tone?: 'pink' | 'green' }) {
+/** Marks a birthday that is today. Nothing else uses the birthday colour. */
+export function TodayTag({ palette = light }: { palette?: Palette }) {
   return (
     <span
-      className="rounded-full px-3 py-1 text-[11px] font-bold"
+      className="rounded-[4px] px-2.5 py-1 text-[13px] font-bold"
+      style={{ background: palette.celebration, color: palette.onCelebration }}
+    >
+      Today
+    </span>
+  )
+}
+
+/** A page from a tear-off calendar, with the next pages showing underneath. */
+export function CalendarPage({
+  start,
+  end,
+  children,
+  palette = light,
+  celebrating = false,
+}: {
+  start?: ReactNode
+  end?: ReactNode
+  children: ReactNode
+  palette?: Palette
+  celebrating?: boolean
+}) {
+  return (
+    <div
+      className="mb-1.5"
       style={{
-        background: tone === 'pink' ? palette.softPink : palette.softGreen,
-        color: tone === 'pink' ? palette.accentText : palette.textPrimary,
+        borderRadius: radius.card,
+        boxShadow: `0 5px 0 -1px ${palette.border}, 0 9px 0 -3px ${palette.border}`,
       }}
     >
+      <div className="overflow-hidden" style={{ background: palette.surface, borderRadius: radius.card }}>
+        {start || end ? (
+          <div
+            className="flex min-h-[42px] items-center justify-between gap-3 px-[18px] py-2 text-[15px] font-bold"
+            style={{
+              background: celebrating ? palette.celebration : palette.primary,
+              color: celebrating ? palette.onCelebration : palette.onPrimary,
+            }}
+          >
+            <span>{start}</span>
+            <span>{end}</span>
+          </div>
+        ) : null}
+        {children}
+      </div>
+    </div>
+  )
+}
+
+/** A date in the condensed calendar numerals. */
+export function BigDate({ children, size, color }: { children: ReactNode; size: number; color?: string }) {
+  return (
+    <span className={typography.numeral} style={{ fontSize: size, color }}>
       {children}
     </span>
   )
@@ -66,7 +111,7 @@ export function Card({
 
 export function Label({ children, palette = light }: { children: ReactNode; palette?: Palette }) {
   return (
-    <p className={typography.label} style={{ color: palette.textSecondary }}>
+    <p className={typography.label} style={{ color: palette.textPrimary }}>
       {children}
     </p>
   )
@@ -92,7 +137,7 @@ export function PrimaryButton({
       type={type}
       onClick={onClick}
       disabled={disabled}
-      className={`${full ? 'w-full' : ''} rounded-[14px] px-5 py-3.5 text-[14px] font-bold transition disabled:opacity-50`}
+      className={`${full ? 'w-full' : ''} rounded-[10px] px-5 py-3.5 text-[14px] font-bold transition disabled:opacity-50`}
       style={{ background: palette.primary, color: palette.onPrimary }}
     >
       {children}
@@ -115,7 +160,7 @@ export function SecondaryButton({
     <button
       type="button"
       onClick={onClick}
-      className={`${full ? 'w-full' : ''} rounded-[14px] px-5 py-3.5 text-[14px] font-bold`}
+      className={`${full ? 'w-full' : ''} rounded-[10px] px-5 py-3.5 text-[14px] font-bold`}
       style={{ border: `1px solid ${palette.border}`, color: palette.textPrimary, background: 'transparent' }}
     >
       {children}
@@ -125,7 +170,7 @@ export function SecondaryButton({
 
 export function TextButton({ children, palette = light, onClick }: { children: ReactNode; palette?: Palette; onClick?: () => void }) {
   return (
-    <button type="button" onClick={onClick} className="text-[13px] font-bold" style={{ color: palette.accentText }}>
+    <button type="button" onClick={onClick} className="text-[13px] font-bold" style={{ color: palette.primary }}>
       {children}
     </button>
   )
@@ -158,9 +203,9 @@ export function Field({
         defaultValue={value}
         placeholder={hint}
         readOnly={readOnly}
-        className="mt-2 w-full rounded-[14px] px-4 py-3 text-[14px] outline-none"
+        className="mt-2 w-full rounded-[10px] px-4 py-3 text-[14px] outline-none"
         style={{
-          background: readOnly ? palette.surfaceVariant : palette.surface,
+          background: readOnly ? palette.tint : palette.surface,
           border: `1px solid ${palette.border}`,
           color: palette.textPrimary,
         }}
@@ -180,7 +225,7 @@ export function Toggle({ on, palette = light, label }: { on: boolean; palette?: 
       {label ? <span className="text-[13px]">{label}</span> : null}
       <span
         className="flex h-6 w-11 items-center rounded-full p-0.5"
-        style={{ background: on ? palette.primary : palette.border }}
+        style={{ background: on ? palette.primary : palette.textSecondary }}
         role="switch"
         aria-checked={on}
       >
@@ -222,7 +267,7 @@ export function ScreenFrame({
         className={dark ? 'dark' : undefined}
         style={{ background: palette.background, border: `1px solid ${light.border}` }}
       >
-        <div className="h-[780px] overflow-y-auto px-5 py-5" style={{ color: palette.textPrimary }}>
+        <div className="flex h-[780px] flex-col overflow-y-auto px-5 py-5 [&>*]:shrink-0" style={{ color: palette.textPrimary }}>
           {children}
         </div>
       </div>
@@ -230,30 +275,51 @@ export function ScreenFrame({
   )
 }
 
+/** Attached to the bottom edge, with Add in the middle of every tab. */
 export function BottomNav({ active, palette = light }: { active: string; palette?: Palette }) {
-  const items = ['Home', 'Birthdays', 'Calendar', 'Settings']
+  const tab = (icon: string, item: string) => (
+    <span
+      className="grid flex-1 place-items-center gap-1 text-[12px]"
+      style={{
+        color: active === item ? palette.primary : palette.textSecondary,
+        fontWeight: active === item ? 700 : 500,
+      }}
+    >
+      <span className="text-[18px] leading-none">{icon}</span>
+      {item}
+    </span>
+  )
   return (
     <nav
-      className="mt-6 flex items-center justify-around rounded-[28px] px-2 py-2"
-      style={{ background: palette.surface, border: `1px solid ${palette.border}` }}
+      className="sticky -bottom-5 -mx-5 mt-auto -mb-5 flex items-center px-1 py-2.5"
+      style={{ background: palette.surface, borderTop: `1px solid ${palette.border}` }}
     >
-      {items.map((item) => (
-        <span
-          key={item}
-          className="grid min-w-[66px] place-items-center gap-1 rounded-[18px] px-2 py-2 text-[10px] font-bold"
-          style={{
-            color: active === item ? palette.textPrimary : palette.textSecondary,
-            background: active === item ? palette.surfaceVariant : 'transparent',
-          }}
-        >
-          <span
-            className="h-2.5 w-2.5 rounded-full"
-            style={{ background: active === item ? palette.primary : palette.border }}
-          />
-          {item}
-        </span>
-      ))}
+      {tab('⌂', 'Home')}
+      {tab('✦', 'Birthdays')}
+      <span
+        className="grid h-[50px] w-[50px] place-items-center rounded-[10px] text-[26px]"
+        style={{ background: palette.primary, color: palette.onPrimary }}
+        aria-label="Add birthday"
+      >
+        +
+      </span>
+      {tab('▦', 'Calendar')}
+      {tab('⚙', 'Settings')}
     </nav>
+  )
+}
+
+/** A heading over a ruled list, such as a month or a Settings group. */
+export function RuledHeading({ title, trailing, palette = light }: { title: string; trailing?: string; palette?: Palette }) {
+  return (
+    <div className="flex items-baseline justify-between pb-1.5" style={{ borderBottom: `2px solid ${palette.textPrimary}` }}>
+      <h2 className={typography.title}>{title}</h2>
+      {trailing ? (
+        <span className="text-[14px]" style={{ color: palette.textSecondary }}>
+          {trailing}
+        </span>
+      ) : null}
+    </div>
   )
 }
 
@@ -276,88 +342,124 @@ export function SectionHeader({
   )
 }
 
+/** One person in a list, led by the date of their next birthday. */
 export function BirthdayRow({
   person,
   palette = light,
-  dark = false,
+  showMonth = false,
+  showDate = true,
 }: {
   person: Person
   palette?: Palette
-  dark?: boolean
+  /** For lists that are not already under a month heading. */
+  showMonth?: boolean
+  /** False where the date is in the heading; the avatar leads instead. */
+  showDate?: boolean
 }) {
+  const age = ageOf(person)
+  const details = [showMonth ? person.monthName : person.relationship, age ? `turns ${age}` : null]
   return (
-    <div
-      className="flex items-center gap-3 p-3.5"
-      style={{ background: palette.surface, border: `1px solid ${palette.border}`, borderRadius: '18px' }}
-    >
-      <Avatar person={person} palette={palette} />
+    <div className="flex items-center gap-3.5 py-3" style={{ borderBottom: `1px solid ${palette.border}` }}>
+      {showDate ? (
+        <span className="grid w-[50px] place-items-center gap-1">
+          <BigDate size={36}>{person.nextDay ?? person.day}</BigDate>
+          <span className="text-[12px] font-medium" style={{ color: palette.textSecondary }}>
+            {person.weekday}
+          </span>
+        </span>
+      ) : (
+        <Avatar person={person} palette={palette} size={44} />
+      )}
       <span className="flex-1">
-        <b className="block text-[15px]" style={{ color: palette.textPrimary }}>
-          {person.name}
-        </b>
-        <span className="text-[12px]" style={{ color: palette.textSecondary }}>
-          {person.day} {person.monthName} · {person.relationship}
+        <b className="block text-[16px]">{person.name}</b>
+        <span className="text-[14px]" style={{ color: palette.textSecondary }}>
+          {details.filter(Boolean).join(' · ')}
         </span>
       </span>
-      <span className="text-[13px] font-bold" style={{ color: palette.accentText }}>
-        {countdownLabel(person.days)}
-      </span>
+      {person.days === 0 ? (
+        <TodayTag palette={palette} />
+      ) : (
+        <span className="text-[14px] font-bold" style={{ color: palette.primary }}>
+          {countdownLabel(person.days)}
+        </span>
+      )}
     </div>
   )
 }
 
-export function TodayCard({ person, palette = light }: { person: Person; palette?: Palette }) {
+/** Leads Home: whoever has a birthday today, or whoever is next. */
+export function LeadPage({ person, palette = light }: { person: Person; palette?: Palette }) {
+  const isToday = person.days === 0
+  const age = ageOf(person)
   return (
-    <div className="rounded-[24px] p-5" style={{ background: palette.heroCard, color: palette.heroCardText }}>
-      <div className="flex items-start justify-between">
-        <Avatar person={person} palette={palette} />
-        {person.birthYear ? (
-          <span
-            className="rounded-full px-3 py-1 text-[12px] font-semibold"
-            style={{ background: 'rgba(255,255,255,.15)' }}
-          >
-            Turning {new Date().getFullYear() - person.birthYear}
+    <CalendarPage
+      start={weekdayNames[person.weekday]}
+      end={person.monthName}
+      celebrating={isToday}
+      palette={palette}
+    >
+      <div className="flex items-center gap-5 px-[18px] py-5">
+        <BigDate size={122}>{person.day}</BigDate>
+        <span className="space-y-1.5">
+          <span className="block text-[14px]" style={{ color: palette.textSecondary }}>
+            {isToday ? 'Birthday today' : 'Next birthday'}
           </span>
-        ) : null}
+          <b className="block text-[20px] leading-tight">{person.name}</b>
+          <span className="block text-[14px]">
+            {[isToday ? null : countdownLabel(person.days), age ? `${isToday ? 'Turns' : 'turns'} ${age}` : null]
+              .filter(Boolean)
+              .join(' · ')}
+          </span>
+          <span className="block text-[14px] font-bold" style={{ color: palette.primary }}>
+            View details →
+          </span>
+        </span>
       </div>
-      <p className="mt-5 text-[24px] font-bold tracking-[-0.8px]">{person.name}</p>
-      <p className="mt-1 text-[14px] opacity-70">Their birthday is today</p>
-      <span
-        className="mt-5 inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-[13px] font-bold"
-        style={{ background: palette.accent, color: '#fff' }}
-      >
-        View details →
-      </span>
-    </div>
+    </CalendarPage>
   )
 }
 
-export function MonthlySummaryCard({ palette = light }: { palette?: Palette }) {
-  const stats = [
-    { value: '5', label: 'birthdays' },
-    { value: '2', label: 'upcoming' },
-    { value: '1', label: 'today' },
-  ]
+const weekdayNames: Record<string, string> = {
+  Mon: 'Monday',
+  Tue: 'Tuesday',
+  Wed: 'Wednesday',
+  Thu: 'Thursday',
+  Fri: 'Friday',
+  Sat: 'Saturday',
+  Sun: 'Sunday',
+}
+
+/** The next seven days, with whoever has a birthday sitting on their day. */
+export function WeekStrip({ initials, palette = light }: { initials: Record<number, string>; palette?: Palette }) {
   return (
-    <div className="rounded-[22px] p-5" style={{ background: palette.softGreen }}>
-      <p className={typography.label} style={{ color: palette.textSecondary }}>
-        September
-      </p>
-      <p className="mt-2 text-[22px] font-bold tracking-[-0.6px]" style={{ color: palette.textPrimary }}>
-        A month to celebrate
-      </p>
-      <div className="mt-5 grid grid-cols-3 pt-4 text-center" style={{ borderTop: `1px solid ${palette.border}` }}>
-        {stats.map((stat, index) => (
-          <div key={stat.label} style={{ borderLeft: index ? `1px solid ${palette.border}` : undefined }}>
-            <b className="block text-[18px]" style={{ color: palette.textPrimary }}>
-              {stat.value}
+    <div className="flex">
+      {['Wed', 'Thu', 'Fri', 'Sat', 'Sun', 'Mon', 'Tue'].map((weekday, offset) => {
+        const day = 23 + offset
+        const celebrating = offset === 0 && initials[day] !== undefined
+        return (
+          <span
+            key={weekday}
+            className="flex min-h-[86px] flex-1 flex-col items-center rounded-[8px] py-2 text-[12px]"
+            style={{
+              background: celebrating ? palette.celebration : offset === 0 ? palette.tint : 'transparent',
+              color: celebrating ? palette.onCelebration : palette.textSecondary,
+            }}
+          >
+            {weekday}
+            <b className="font-title text-[20px]" style={{ color: celebrating ? palette.onCelebration : palette.textPrimary }}>
+              {day}
             </b>
-            <span className="text-[11px]" style={{ color: palette.textSecondary }}>
-              {stat.label}
-            </span>
-          </div>
-        ))}
-      </div>
+            {initials[day] ? (
+              <span
+                className="mt-1 grid h-7 w-7 place-items-center rounded-full text-[10px] font-bold"
+                style={{ background: palette.textPrimary, color: palette.background }}
+              >
+                {initials[day]}
+              </span>
+            ) : null}
+          </span>
+        )
+      })}
     </div>
   )
 }
@@ -422,8 +524,8 @@ export function Skeleton({ rows = 4, palette = light }: { rows?: number; palette
       {Array.from({ length: rows }).map((_, index) => (
         <div
           key={index}
-          className="h-[72px] animate-pulse rounded-[22px]"
-          style={{ background: palette.surfaceVariant }}
+          className="h-[72px] animate-pulse rounded-[10px]"
+          style={{ background: palette.tint }}
         />
       ))}
     </div>
@@ -447,7 +549,7 @@ export function Dialog({
 }) {
   return (
     <div
-      className="rounded-[22px] p-5"
+      className="rounded-[10px] p-5"
       style={{ background: palette.surface, border: `1px solid ${palette.border}` }}
     >
       <p className="text-[16px] font-bold" style={{ color: palette.textPrimary }}>
@@ -475,10 +577,10 @@ export function NotificationPreview({
 }) {
   return (
     <div
-      className="flex gap-3 rounded-[18px] p-4"
+      className="flex gap-3 rounded-[10px] p-4"
       style={{ background: palette.surface, border: `1px solid ${palette.border}` }}
     >
-      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[12px] text-[18px]" style={{ background: palette.softPink }}>
+      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[10px] text-[18px]" style={{ background: palette.tint }}>
         🎂
       </span>
       <span>
@@ -495,16 +597,16 @@ export function NotificationPreview({
 
 export function ReminderRow({ reminder, palette = light }: { reminder: Person['reminders'][number]; palette?: Palette }) {
   return (
-    <div className="flex items-center justify-between py-2">
-      <span>
-        <b className="block text-[14px]" style={{ color: palette.textPrimary }}>
-          {reminderLabel(reminder.daysBefore)}
-        </b>
-        <span className="text-[12px]" style={{ color: palette.textSecondary }}>
+    <div className="flex items-center gap-3 py-3" style={{ borderBottom: `1px solid ${palette.border}` }}>
+      <span style={{ color: palette.primary }}>♪</span>
+      <span className="flex-1">
+        <b className="block text-[15px]">{reminderLabel(reminder.daysBefore)}</b>
+        <span className="text-[14px]" style={{ color: palette.textSecondary }}>
           {reminder.time}
         </span>
       </span>
       <Toggle on={reminder.enabled} palette={palette} />
+      <span style={{ color: palette.textSecondary }}>✕</span>
     </div>
   )
 }
@@ -512,11 +614,11 @@ export function ReminderRow({ reminder, palette = light }: { reminder: Person['r
 export function Chip({ children, palette = light, active = false }: { children: ReactNode; palette?: Palette; active?: boolean }) {
   return (
     <span
-      className="whitespace-nowrap rounded-full px-3.5 py-2 text-[12px] font-bold"
+      className="rounded-[8px] px-4 py-2 text-[14px] font-medium whitespace-nowrap"
       style={{
-        background: active ? palette.primary : palette.surface,
-        color: active ? palette.onPrimary : palette.textSecondary,
-        border: `1px solid ${active ? palette.primary : palette.border}`,
+        background: active ? palette.textPrimary : palette.surface,
+        color: active ? palette.background : palette.textPrimary,
+        border: `1px solid ${active ? palette.textPrimary : palette.border}`,
       }}
     >
       {children}

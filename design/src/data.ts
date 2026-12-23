@@ -1,8 +1,14 @@
+/** The surface is drawn as if today were Wednesday 23 September 2026. */
+export const currentYear = 2026
+
 export type Person = {
   id: string
   name: string
   initials: string
-  tint: number
+  /** Of the next birthday. */
+  weekday: string
+  /** Set when the next birthday falls on another day: 29 February in most years. */
+  nextDay?: number
   day: number
   month: number
   monthName: string
@@ -21,7 +27,7 @@ export const people: Person[] = [
     id: 'sarah-tan',
     name: 'Sarah Tan',
     initials: 'ST',
-    tint: 0,
+    weekday: 'Wed',
     day: 23,
     month: 9,
     monthName: 'September',
@@ -42,7 +48,7 @@ export const people: Person[] = [
     id: 'alex-lim',
     name: 'Alex Lim',
     initials: 'AL',
-    tint: 1,
+    weekday: 'Mon',
     day: 5,
     month: 10,
     monthName: 'October',
@@ -56,7 +62,7 @@ export const people: Person[] = [
     id: 'jason-lee',
     name: 'Jason Lee',
     initials: 'JL',
-    tint: 2,
+    weekday: 'Mon',
     day: 12,
     month: 10,
     monthName: 'October',
@@ -69,7 +75,7 @@ export const people: Person[] = [
     id: 'maya-patel',
     name: 'Maya Patel',
     initials: 'MP',
-    tint: 3,
+    weekday: 'Sun',
     day: 18,
     month: 10,
     monthName: 'October',
@@ -83,8 +89,9 @@ export const people: Person[] = [
     id: 'leap-baby',
     name: 'Nur Iman',
     initials: 'NI',
-    tint: 0,
+    weekday: 'Sun',
     day: 29,
+    nextDay: 28,
     month: 2,
     monthName: 'February',
     relationship: 'Family',
@@ -95,12 +102,11 @@ export const people: Person[] = [
   },
 ]
 
+export const ageOf = (person: Person) =>
+  person.birthYear ? currentYear + (person.days > 99 ? 1 : 0) - person.birthYear : undefined
+
 export const todayPeople = people.filter((person) => person.days === 0)
 export const upcomingPeople = people.filter((person) => person.days > 0)
-
-export const monthlySummary = { monthName: 'September', total: 5, upcoming: 2, today: 1 }
-
-export const selectedDayBirthdays = [people[0]]
 
 export const contacts = [
   { id: 'c1', name: 'Sarah Tan', day: 23, month: 9, selected: true },

@@ -1,5 +1,5 @@
 import { light, typography } from '../theme'
-import { Field, PrimaryButton, ScreenFrame, SecondaryButton, TextButton } from '../components'
+import { BigDate, CalendarPage, Field, PrimaryButton, ScreenFrame, SecondaryButton, TextButton } from '../components'
 
 const p = light
 
@@ -7,16 +7,16 @@ export function WelcomeScreen() {
   return (
     <ScreenFrame title="Welcome" sub="First launch, before sign in">
       <div className="flex h-full flex-col justify-between">
-        <div>
-          <span
-            className="grid h-[72px] w-[72px] place-items-center rounded-[24px] text-[34px]"
-            style={{ background: p.softPink }}
-          >
-            🎂
-          </span>
-          <h1 className={`mt-7 ${typography.display} text-[36px]`}>{'Remember Every\nBirthday'}</h1>
+        <div className="mt-[90px]">
+          <CalendarPage start="Someone you love" end="Today" celebrating>
+            <div className="flex items-center justify-between px-6 py-6">
+              <BigDate size={144}>23</BigDate>
+              <span className="text-[72px]">🎂</span>
+            </div>
+          </CalendarPage>
+          <h1 className={`mt-9 ${typography.display} text-[38px]`}>Remember every birthday</h1>
           <p className="mt-3 text-[16px]" style={{ color: p.textSecondary }}>
-            Never forget an important birthday again. Save the dates, get reminders before the day and keep gift ideas in one place.
+            Save the dates, get a reminder before the day and keep gift ideas in one place.
           </p>
         </div>
         <div className="space-y-3">
@@ -91,7 +91,7 @@ export function ForgotPasswordScreen() {
         <Field label="Email" value="jordan@example.com" palette={p} />
         <PrimaryButton>Send reset link</PrimaryButton>
       </div>
-      <div className="mt-8 rounded-[22px] p-4" style={{ background: p.softGreen }}>
+      <div className="mt-8 rounded-[10px] p-4" style={{ background: p.tint }}>
         <p className="text-[13px]">
           If that email is registered, a reset link is on its way. It expires in 60 minutes and can only be used once.
         </p>
@@ -109,8 +109,8 @@ export function ResetPasswordScreen() {
         <Field label="Confirm password" type="password" value="••••••••••" palette={p} />
         <PrimaryButton>Update password</PrimaryButton>
       </div>
-      <div className="mt-6 rounded-[22px] p-4" style={{ background: p.softPink }}>
-        <p className="text-[13px]" style={{ color: p.accentText }}>
+      <div className="mt-6 rounded-[10px] p-4" style={{ background: p.tint }}>
+        <p className="text-[13px]" style={{ color: p.primary }}>
           This reset link has expired. Request a new one.
         </p>
       </div>

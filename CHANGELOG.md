@@ -51,6 +51,8 @@ Each entry names the part of the monorepo it affects: **backend**, **app** or **
   large day count. On the birthday the strip changes colour and a cake replaces the count.
 - **app:** New launcher icon and launch mark: a cake on a calendar page. The launch sequence starts in the
   chosen colours instead of switching to them partway through.
+- **design:** The design surface shows the redesigned screens, the five palettes and the home screen
+  widgets.
 - **app:** The home screen widgets can be resized, and the widget picker shows a preview of each one.
 - **app:** The Android build uses Gradle 9.5.0, Android Gradle Plugin 9.3.1 and Kotlin 2.4.20, which
   current stable Flutter requires. `flutter_timezone` moves to 5.1.1 for the same reason.
