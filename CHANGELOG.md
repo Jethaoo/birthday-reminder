@@ -31,6 +31,8 @@ Each entry names the part of the monorepo it affects: **backend**, **app** or **
 
 ### Changed
 
+- **app:** The Android build uses Gradle 9.5.0, Android Gradle Plugin 9.3.1 and Kotlin 2.4.20, which
+  current stable Flutter requires. `flutter_timezone` moves to 5.1.1 for the same reason.
 - **app:** Uploaded photos are re-encoded to a 1024 px JPEG, down from up to 1600 px, which is several
   times smaller on mobile data and still sharper than the largest avatar (96 dp).
 - **app:** A failed photo upload offers **Retry** and keeps the crop, instead of making the user pick

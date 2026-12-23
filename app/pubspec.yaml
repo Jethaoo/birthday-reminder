@@ -57,7 +57,7 @@ dependencies:
   # is ours, so it matches the app's design language.
   crop_your_image: ^2.0.1
   flutter_contacts: ^1.1.9+2
-  flutter_timezone: ^3.0.1
+  flutter_timezone: ^5.1.1
 
   # Home screen widgets: hands the countdown snapshot to the native widgets.
   home_widget: ^0.10.0

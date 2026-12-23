@@ -6,7 +6,7 @@ import 'package:flutter_timezone/flutter_timezone.dart';
 /// reports it on sign-in and whenever it changes.
 Future<String> deviceTimezone() async {
   try {
-    final timezone = await FlutterTimezone.getLocalTimezone();
+    final timezone = (await FlutterTimezone.getLocalTimezone()).identifier;
     if (timezone.isNotEmpty) return timezone;
   } catch (_) {
     // Falls through to a safe default when the platform channel is unavailable.
