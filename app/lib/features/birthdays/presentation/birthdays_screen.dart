@@ -122,7 +122,7 @@ class _BirthdaysScreenState extends ConsumerState<BirthdaysScreen> {
               decoration: InputDecoration(
                 hintText: 'Search birthdays...',
                 prefixIcon: const Icon(Icons.search_rounded),
-                fillColor: palette.surfaceVariant,
+                fillColor: palette.tint,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(16),
                   borderSide: BorderSide.none,
@@ -133,7 +133,7 @@ class _BirthdaysScreenState extends ConsumerState<BirthdaysScreen> {
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(16),
-                  borderSide: BorderSide(color: palette.accent),
+                  borderSide: BorderSide(color: palette.primary),
                 ),
               ),
             ),

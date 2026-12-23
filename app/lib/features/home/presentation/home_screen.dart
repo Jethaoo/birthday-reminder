@@ -182,7 +182,7 @@ class _TodaySection extends StatelessWidget {
               ? null
               : StatusPill(
                   label: '${today.length} today',
-                  background: palette.softPink,
+                  background: palette.tint,
                 ),
         ),
         if (today.isEmpty)

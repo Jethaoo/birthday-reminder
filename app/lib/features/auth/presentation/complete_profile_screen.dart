@@ -93,7 +93,7 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
                 height: 68,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: palette.softPink,
+                  color: palette.tint,
                   borderRadius: BorderRadius.circular(22),
                 ),
                 child: const Text('🎂', style: TextStyle(fontSize: 32)),
@@ -163,7 +163,7 @@ class _CompleteProfileScreenState extends ConsumerState<CompleteProfileScreen> {
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: palette.surfaceVariant,
+                  color: palette.tint,
                   borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
                 ),
                 child: Row(

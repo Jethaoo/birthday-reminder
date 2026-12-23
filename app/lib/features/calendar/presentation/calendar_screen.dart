@@ -118,7 +118,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                   const SizedBox(height: 8),
                   TextButton(
                     onPressed: _today,
-                    style: TextButton.styleFrom(foregroundColor: palette.accentText),
+                    style: TextButton.styleFrom(foregroundColor: palette.primary),
                     child: const Text('Today'),
                   ),
                 ],
@@ -218,7 +218,7 @@ class _Grid extends StatelessWidget {
                                     color: isSelected
                                         ? palette.primary
                                         : isToday
-                                            ? palette.softPink
+                                            ? palette.tint
                                             : Colors.transparent,
                                   ),
                                   child: Text(
@@ -239,7 +239,7 @@ class _Grid extends StatelessWidget {
                                     height: 5,
                                     margin: const EdgeInsets.only(top: 2),
                                     decoration: BoxDecoration(
-                                      color: palette.accent,
+                                      color: palette.primary,
                                       shape: BoxShape.circle,
                                     ),
                                   ),

@@ -98,11 +98,11 @@ class _Block extends StatelessWidget {
     final isToday = days == null;
 
     return Container(
-      color: isToday ? palette.accent : palette.primary,
+      color: isToday ? palette.celebration : palette.primary,
       padding: const EdgeInsets.all(14),
       child: DefaultTextStyle.merge(
         style: TextStyle(
-          color: isToday ? lightPalette.textPrimary : palette.onPrimary,
+          color: isToday ? palette.onCelebration : palette.onPrimary,
           fontSize: 12,
         ),
         child: Column(
@@ -155,7 +155,7 @@ class _ComingUp extends StatelessWidget {
           Expanded(
             child: _Person(
               initials: 'SH',
-              tint: palette.avatarTints[3],
+              tint: palette.tint,
               name: 'Siti Hassan',
               highlight: '12 days',
               detail: ' · Mon 4 Jan',
@@ -165,7 +165,7 @@ class _ComingUp extends StatelessWidget {
           Expanded(
             child: _Person(
               initials: 'RK',
-              tint: palette.avatarTints[1],
+              tint: palette.tint,
               name: 'Raj Kumar',
               highlight: '35 days',
               detail: ' · Wed 27 Jan',
@@ -200,7 +200,7 @@ class _NextUp extends StatelessWidget {
           Expanded(
             child: _Person(
               initials: 'MJ',
-              tint: palette.avatarTints[0],
+              tint: palette.tint,
               name: 'Mary Jane',
               detail: '28 Dec · turns 28',
             ),
@@ -208,7 +208,7 @@ class _NextUp extends StatelessWidget {
           Text(
             'In 5 days',
             style: TextStyle(
-              color: palette.accentText,
+              color: palette.primary,
               fontSize: 15,
               fontWeight: FontWeight.w900,
             ),
@@ -268,7 +268,7 @@ class _Person extends StatelessWidget {
                       TextSpan(
                         text: highlight,
                         style: TextStyle(
-                          color: palette.accentText,
+                          color: palette.primary,
                           fontWeight: FontWeight.w900,
                         ),
                       ),

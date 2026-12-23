@@ -63,13 +63,12 @@ class _MisconfiguredBuildApp extends StatelessWidget {
   }
 }
 
-/// The OFL requires the licence to ship alongside the font software, so both
-/// texts are bundled and surfaced in the app's licence page.
+/// The OFL requires the licence to ship alongside the font software, so its
+/// text is bundled and surfaced in the app's licence page.
 void _registerBundledFontLicences() {
   LicenseRegistry.addLicense(() async* {
     for (final entry in const {
-      'DMSans': 'assets/fonts/OFL-DMSans.txt',
-      'Fraunces': 'assets/fonts/OFL-Fraunces.txt',
+      'Archivo': 'assets/fonts/OFL-Archivo.txt',
     }.entries) {
       final licence = await rootBundle.loadString(entry.value);
       yield LicenseEntryWithLineBreaks([entry.key], licence);

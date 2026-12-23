@@ -21,6 +21,7 @@ class BirthdayReminderApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(routerProvider);
     final themeMode = ref.watch(themeModeProvider);
+    final palette = ref.watch(paletteChoiceProvider);
     // The launch sequence holds until the stored session has resolved, so the app
     // is never revealed showing screens it has no token to authenticate.
     final sessionResolved = !ref.watch(authControllerProvider).isRestoring;
@@ -29,8 +30,8 @@ class BirthdayReminderApp extends ConsumerWidget {
       title: 'Birthday Reminder',
       debugShowCheckedModeBanner: false,
       scaffoldMessengerKey: scaffoldMessengerKey,
-      theme: AppTheme.light(),
-      darkTheme: AppTheme.dark(),
+      theme: AppTheme.light(palette),
+      darkTheme: AppTheme.dark(palette),
       themeMode: switch (themeMode) {
         AppThemeMode.light => ThemeMode.light,
         AppThemeMode.dark => ThemeMode.dark,

@@ -123,7 +123,7 @@ class _LoadingSkeletonListState extends State<LoadingSkeletonList>
                 child: Container(
                   height: widget.height,
                   decoration: BoxDecoration(
-                    color: palette.surfaceVariant,
+                    color: palette.tint,
                     borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
                   ),
                 ),
@@ -177,13 +177,13 @@ class StatusPill extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
       decoration: BoxDecoration(
-        color: background ?? palette.softPink,
+        color: background ?? palette.tint,
         borderRadius: BorderRadius.circular(999),
       ),
       child: Text(
         label,
         style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              color: foreground ?? palette.accentText,
+              color: foreground ?? palette.primary,
               letterSpacing: 0.8,
             ),
       ),

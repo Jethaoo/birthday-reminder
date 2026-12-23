@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../shared/models/birthday.dart';
 import '../../shared/models/calendar_month.dart';
 import '../../shared/models/home_summary.dart';
+import '../../shared/models/palette_choice.dart';
 import '../../shared/models/user_settings.dart';
 
 /// Last-known-good snapshots so the app can render something while offline.
@@ -16,6 +17,7 @@ class CacheStore {
   static const _birthdaysKey = 'cache_birthdays';
   static const _settingsKey = 'cache_settings';
   static const _themeKey = 'pref_theme_mode';
+  static const _paletteKey = 'pref_palette';
   static const _syncedAtKey = 'cache_synced_at';
 
   Future<SharedPreferences> get _prefs => SharedPreferences.getInstance();
@@ -102,6 +104,17 @@ class CacheStore {
   Future<AppThemeMode> readThemeMode() async {
     final prefs = await _prefs;
     return themeModeFrom(prefs.getString(_themeKey));
+  }
+
+  /// Kept on this device only, and read by the home screen widgets.
+  Future<void> savePalette(PaletteChoice choice) async {
+    final prefs = await _prefs;
+    await prefs.setString(_paletteKey, choice.name);
+  }
+
+  Future<PaletteChoice> readPalette() async {
+    final prefs = await _prefs;
+    return PaletteChoice.fromName(prefs.getString(_paletteKey));
   }
 
   Future<DateTime?> lastSyncedAt() async {

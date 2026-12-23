@@ -71,7 +71,7 @@ Rules the native side relies on:
 | --- | --- |
 | Home loads, or a birthday is added, edited or deleted | There are new facts to publish |
 | Just after each local midnight | Flips today/tomorrow and steps every count down |
-| The Appearance setting changes | The widgets draw with the new palette |
+| The mode or colours change in Appearance | The widgets draw with the new palette |
 | The app resumes | Re-arms the midnight alarms a force-stop or battery sweep can drop |
 | Reboot or app update | The plugin's scheduled-update receiver re-arms them |
 
@@ -83,8 +83,8 @@ is no periodic polling; `updatePeriodMillis` is `0`.
 
 ## Appearance
 
-Every widget leads with a solid block: green while counting down, coral with a cake on the day. The
-layouts are drawn at a few sizes with `SizeMode.Responsive` and the launcher shows the best fit. Dates
+Every widget leads with a solid block: the palette's main colour while counting down, its birthday
+colour with a cake on the day. The layouts are drawn at a few sizes with `SizeMode.Responsive` and the launcher shows the best fit. Dates
 are always English, like the rest of the app, even when the phone uses another language.
 
 Bold text names a heavier system font (`sans-serif-black`, `sans-serif-medium`) instead of setting
@@ -92,12 +92,14 @@ Glance's `fontWeight`, because Xiaomi phones ignore that weight. The picker prev
 `res/drawable-nodpi/` are plain images with sample people, and the in-app previews are drawn in
 `home_widget_preview.dart`, so update both when the design changes.
 
-The widgets mirror the app's palette (`app/lib/app/theme.dart`) and follow the Appearance setting
-when it is pinned to light or dark; otherwise they follow the phone. Text is deliberately drawn in
-the system font: Glance can only resolve built-in font families, and using the bundled DM Sans and
-Fraunces would mean picture-of-text bitmaps that ignore the user's type-size setting. The day count
+The widgets use the palette chosen in Settings → Appearance. They keep their own copy of the colours
+from `app/lib/app/palettes.dart` in `WidgetPalette.kt`, and `palettes_test.dart` fails if the two
+differ. They follow the Appearance setting when it is pinned to light or dark; otherwise they follow
+the phone. Text is deliberately drawn in
+the system font: Glance can only resolve built-in font families, and using the bundled Archivo
+would mean picture-of-text bitmaps that ignore the user's type-size setting. The day count
 and the initials keep a fixed size, because they sit in fixed spaces; names and dates follow the
-type-size setting. Avatars use the same initials and tints as the app, so a person looks the same in
+type-size setting. Avatars use the same initials and tint as the app, so a person looks the same in
 both places. Photos are not shown — they sit behind the bearer token.
 
 ## Code map

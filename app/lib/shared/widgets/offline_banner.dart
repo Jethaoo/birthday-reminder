@@ -28,16 +28,16 @@ class OfflineBanner extends ConsumerWidget {
     final palette = paletteOf(context);
     return Container(
       width: double.infinity,
-      color: palette.softPink,
+      color: palette.tint,
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screenPadding, vertical: 10),
       child: Row(
         children: [
-          Icon(Icons.cloud_off_rounded, size: 18, color: palette.accentText),
+          Icon(Icons.cloud_off_rounded, size: 18, color: palette.primary),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
               message,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: palette.accentText),
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: palette.primary),
             ),
           ),
         ],

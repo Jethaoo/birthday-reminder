@@ -56,7 +56,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
 
-    expect(find.text('Dark'), findsOneWidget);
+    expect(find.text('Dark · Teal and pink'), findsOneWidget);
   });
 
   testWidgets('keeps the notification entry reachable when preferences fail to load', (tester) async {

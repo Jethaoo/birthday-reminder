@@ -51,7 +51,7 @@ class BirthdayTile extends StatelessWidget {
               ),
               Text(
                 countdownLabel(birthday.daysUntil),
-                style: text.labelLarge?.copyWith(color: palette.accentText),
+                style: text.labelLarge?.copyWith(color: palette.primary),
               ),
             ],
           ),
@@ -73,10 +73,10 @@ class TodayBirthdayCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = paletteOf(context);
     final text = Theme.of(context).textTheme;
-    final onCard = palette.heroCardText;
+    final onCard = palette.onPrimary;
 
     return Material(
-      color: palette.heroCard,
+      color: palette.primary,
       borderRadius: BorderRadius.circular(24),
       child: InkWell(
         borderRadius: BorderRadius.circular(24),
@@ -122,8 +122,8 @@ class TodayBirthdayCard extends StatelessWidget {
               FilledButton(
                 onPressed: onAction ?? onTap,
                 style: FilledButton.styleFrom(
-                  backgroundColor: palette.accent,
-                  foregroundColor: Colors.white,
+                  backgroundColor: palette.celebration,
+                  foregroundColor: palette.onCelebration,
                   minimumSize: const Size(0, 44),
                   padding: const EdgeInsets.symmetric(horizontal: 18),
                 ),
@@ -160,7 +160,7 @@ class MonthlySummaryCard extends StatelessWidget {
     final text = Theme.of(context).textTheme;
 
     return Material(
-      color: palette.softGreen,
+      color: palette.tint,
       borderRadius: BorderRadius.circular(22),
       child: InkWell(
         borderRadius: BorderRadius.circular(22),

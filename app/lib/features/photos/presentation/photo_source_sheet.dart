@@ -111,7 +111,7 @@ class _SourceOption extends StatelessWidget {
               width: 44,
               height: 44,
               decoration: BoxDecoration(
-                color: palette.softGreen,
+                color: palette.tint,
                 shape: BoxShape.circle,
               ),
               child: Icon(icon, size: 20, color: palette.primary),

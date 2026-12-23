@@ -115,7 +115,7 @@ private class WidgetRender(
 ) {
     /** The colour of the block for whoever is next. */
     val leadColor: Color
-        get() = if (today.isEmpty()) palette.primary else palette.accent
+        get() = if (today.isEmpty()) palette.primary else palette.celebration
 
     companion object {
         /**
@@ -193,12 +193,12 @@ private fun CountdownBlock(
     modifier: GlanceModifier = GlanceModifier.fillMaxSize(),
 ) {
     val isToday = countdown.daysUntil == 0
-    val content = if (isToday) palette.onAccent else palette.onPrimary
+    val content = if (isToday) palette.onCelebration else palette.onPrimary
     val roomy = LocalSize.current.height >= ROOMY_HEIGHT
 
     Column(
         modifier = modifier
-            .background(if (isToday) palette.accent else palette.primary)
+            .background(if (isToday) palette.celebration else palette.primary)
             .padding(14.dp),
     ) {
         if (roomy) {
@@ -345,7 +345,7 @@ private fun PersonRow(
             Row(modifier = GlanceModifier.fillMaxWidth()) {
                 Text(
                     text = countdownLabel(context, countdown.daysUntil),
-                    style = textStyle(palette.accentText, 12f, FontWeight.Bold),
+                    style = textStyle(palette.primary, 12f, FontWeight.Bold),
                     maxLines = 1,
                 )
                 Text(
@@ -452,7 +452,7 @@ private fun NextUp(
             } else {
                 context.getString(R.string.widget_in_days, next.daysUntil)
             },
-            style = textStyle(palette.accentText, 15f, FontWeight.Bold),
+            style = textStyle(palette.primary, 15f, FontWeight.Bold),
             maxLines = 1,
         )
     }
@@ -464,7 +464,7 @@ private fun Avatar(context: Context, palette: WidgetPalette, birthday: BirthdayF
     Box(
         modifier = GlanceModifier
             .size(sizeDp.dp)
-            .background(palette.tintFor(birthday))
+            .background(palette.tint)
             .cornerRadius((sizeDp / 2).dp),
         contentAlignment = Alignment.Center,
     ) {

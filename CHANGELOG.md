@@ -20,6 +20,8 @@ Each entry names the part of the monorepo it affects: **backend**, **app** or **
 
 ### Added
 
+- **app:** Appearance offers five colour palettes, each in light and dark. The home screen widgets use the
+  chosen one, and the choice is kept on the device.
 - **app:** Settings has a Home screen widgets page that previews each widget and can add it to the home
   screen, on phones that support it.
 - **app:** The home screen widgets keep the 30 nearest birthdays instead of 6, so they no longer run out
@@ -35,6 +37,8 @@ Each entry names the part of the monorepo it affects: **backend**, **app** or **
 
 ### Changed
 
+- **app:** New typefaces (Archivo) and squarer corners, the first step of a redesign. Small grey and
+  coloured text now meets a 4.5:1 contrast ratio in every palette.
 - **app:** The home screen widgets have a bolder design: a solid block with a large day count that turns
   coral with a cake on the birthday, larger text, and the date and age where there is room.
 - **app:** The home screen widgets can be resized, and the widget picker shows a preview of each one.

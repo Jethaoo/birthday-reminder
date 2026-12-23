@@ -157,7 +157,7 @@ class _CropPhotoScreenState extends ConsumerState<CropPhotoScreen> {
                 ),
               ),
               _Footer(
-                accent: paletteOf(context).accent,
+                accent: paletteOf(context).celebration,
                 busy: _cropping,
                 canReset: _moved && !_cropping,
                 canUse: _ready && !_cropping,
@@ -195,7 +195,7 @@ class _Header extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontFamily: 'DMSans',
+                fontFamily: AppFonts.body,
                 fontSize: 16,
                 fontWeight: FontWeight.w700,
                 color: Colors.white,
@@ -241,7 +241,7 @@ class _Footer extends StatelessWidget {
           Text(
             'Drag to reposition · pinch to zoom',
             style: TextStyle(
-              fontFamily: 'DMSans',
+              fontFamily: AppFonts.body,
               fontSize: 12,
               color: Colors.white.withValues(alpha: 0.6),
             ),
@@ -290,7 +290,7 @@ class _Footer extends StatelessWidget {
                       : const Text(
                           'Use photo',
                           style: TextStyle(
-                            fontFamily: 'DMSans',
+                            fontFamily: AppFonts.body,
                             fontSize: 15,
                             fontWeight: FontWeight.w700,
                           ),

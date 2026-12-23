@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/theme.dart';
 import '../../../core/providers.dart';
 
 /// Full-screen view of a birthday's or the account's private photo. Opened by
@@ -127,7 +128,7 @@ class _ViewerMessage extends StatelessWidget {
           message,
           textAlign: TextAlign.center,
           style: const TextStyle(
-            fontFamily: 'DMSans',
+            fontFamily: AppFonts.body,
             fontSize: 14,
             color: Colors.white70,
           ),

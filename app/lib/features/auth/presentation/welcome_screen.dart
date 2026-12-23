@@ -24,7 +24,7 @@ class WelcomeScreen extends StatelessWidget {
                 height: 72,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: palette.softPink,
+                  color: palette.tint,
                   borderRadius: BorderRadius.circular(24),
                 ),
                 child: const Text('🎂', style: TextStyle(fontSize: 34)),

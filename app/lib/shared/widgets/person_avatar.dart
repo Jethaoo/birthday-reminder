@@ -24,7 +24,7 @@ class PersonAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = paletteOf(context);
-    final tint = palette.avatarTints[colorSeed.abs() % palette.avatarTints.length];
+    final tint = palette.tint;
 
     if (photoUrl != null && photoUrl!.isNotEmpty) {
       return ClipOval(
@@ -66,7 +66,7 @@ class _Initials extends StatelessWidget {
       child: Text(
         initials,
         style: TextStyle(
-          fontFamily: 'DMSans',
+          fontFamily: AppFonts.body,
           color: palette.textPrimary,
           fontWeight: FontWeight.w700,
           fontSize: size * 0.32,

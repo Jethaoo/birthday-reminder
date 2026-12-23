@@ -154,11 +154,14 @@ class SettingsScreen extends ConsumerWidget {
             child: ListTile(
               title: const Text('Theme'),
               subtitle: Text(
-                switch (ref.watch(themeModeProvider)) {
-                  AppThemeMode.light => 'Light',
-                  AppThemeMode.dark => 'Dark',
-                  AppThemeMode.system => 'System',
-                },
+                [
+                  switch (ref.watch(themeModeProvider)) {
+                    AppThemeMode.light => 'Light',
+                    AppThemeMode.dark => 'Dark',
+                    AppThemeMode.system => 'System',
+                  },
+                  ref.watch(paletteChoiceProvider).label,
+                ].join(' · '),
               ),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => context.push('/settings/appearance'),
