@@ -74,7 +74,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             children: [
               Text(
                 'Welcome back',
-                style: text.displaySmall?.copyWith(fontSize: 30),
+                style: text.displaySmall,
               ),
               const SizedBox(height: 6),
               Text(

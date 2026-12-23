@@ -14,9 +14,6 @@
     <string name="widget_today_and_next_label">Today &amp; next</string>
     <string name="widget_today_and_next_description">Today’s birthdays and the next one coming up</string>
 
-    <string name="widget_heading_next">Next birthday</string>
-    <string name="widget_heading_next_short">Next</string>
-    <string name="widget_heading_its_today">It’s today</string>
     <string name="widget_heading_next_up">Next up</string>
     <string name="widget_no_birthdays_today">No birthdays today</string>
     <string name="widget_no_birthdays_title">No birthdays yet</string>

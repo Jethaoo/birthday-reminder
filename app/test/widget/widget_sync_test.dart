@@ -11,10 +11,12 @@ import 'package:birthday_reminder/features/home/home_providers.dart';
 import 'package:birthday_reminder/shared/models/birthday.dart';
 import 'package:birthday_reminder/shared/models/home_summary.dart';
 import 'package:birthday_reminder/shared/models/user_settings.dart';
+import 'package:birthday_reminder/shared/models/palette_choice.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../support/fake_api.dart';
 import '../support/fake_widgets.dart';
@@ -218,6 +220,21 @@ void main() {
 
     expect(bridge.updates, 1);
     expect(bridge.snapshots, isEmpty);
+  });
+
+  test('choosing a palette saves it for the widgets, then redraws them', () async {
+    final bridge = FakeWidgetBridge();
+    addTearDown(bridge.dispose);
+    final container = containerWith(bridge);
+    addTearDown(container.dispose);
+
+    await container.read(paletteChoiceProvider.notifier).choose(PaletteChoice.inkLime);
+    await pumpEventQueue();
+
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getString('pref_palette'), 'inkLime');
+    expect(container.read(paletteChoiceProvider), PaletteChoice.inkLime);
+    expect(bridge.updates, 1);
   });
 
   testWidgets('resuming re-arms the widgets without replacing their people', (tester) async {

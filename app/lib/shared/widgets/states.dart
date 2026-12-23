@@ -123,7 +123,7 @@ class _LoadingSkeletonListState extends State<LoadingSkeletonList>
                 child: Container(
                   height: widget.height,
                   decoration: BoxDecoration(
-                    color: palette.surfaceVariant,
+                    color: palette.tint,
                     borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
                   ),
                 ),
@@ -159,33 +159,6 @@ class SectionHeader extends StatelessWidget {
           ),
           ...[const SizedBox(width: 8), ?trailing],
         ],
-      ),
-    );
-  }
-}
-
-class StatusPill extends StatelessWidget {
-  const StatusPill({super.key, required this.label, this.background, this.foreground});
-
-  final String label;
-  final Color? background;
-  final Color? foreground;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = paletteOf(context);
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-      decoration: BoxDecoration(
-        color: background ?? palette.softPink,
-        borderRadius: BorderRadius.circular(999),
-      ),
-      child: Text(
-        label,
-        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              color: foreground ?? palette.accentText,
-              letterSpacing: 0.8,
-            ),
       ),
     );
   }

@@ -20,6 +20,8 @@ Each entry names the part of the monorepo it affects: **backend**, **app** or **
 
 ### Added
 
+- **app:** Appearance offers five colour palettes, each in light and dark. The home screen widgets use the
+  chosen one, and the choice is kept on the device.
 - **app:** Settings has a Home screen widgets page that previews each widget and can add it to the home
   screen, on phones that support it.
 - **app:** The home screen widgets keep the 30 nearest birthdays instead of 6, so they no longer run out
@@ -35,8 +37,23 @@ Each entry names the part of the monorepo it affects: **backend**, **app** or **
 
 ### Changed
 
-- **app:** The home screen widgets have a bolder design: a solid block with a large day count that turns
-  coral with a cake on the birthday, larger text, and the date and age where there is room.
+- **app:** Home, Birthdays, birthday details and Calendar are redesigned around a tear-off calendar. Home
+  leads with today's birthday, or the next one, and shows the coming week. Birthdays are grouped by month.
+  The monthly summary moved from Home to Calendar.
+- **app:** Home, Birthdays, Calendar and Settings no longer leave room for the status bar twice.
+- **app:** The bottom bar is attached to the edge and holds the Add button, so a birthday can be added from
+  every tab. Edit and Delete moved to the top of the birthday page.
+- **app:** The birthday form picks day, month and year on wheels, chooses the relationship with one tap, and
+  keeps gift ideas, notes, phone and email under More details until they are wanted.
+- **app:** Settings, sign-in, sign-up, the one-time birthday and contact import follow the same design.
+- **app:** New typefaces (Archivo) and squarer corners, the first step of a redesign. Small grey and
+  coloured text now meets a 4.5:1 contrast ratio in every palette.
+- **app:** The home screen widgets are redesigned as calendar pages: the date in a coloured strip above a
+  large day count. On the birthday the strip changes colour and a cake replaces the count.
+- **app:** New launcher icon and launch mark: a cake on a calendar page. The launch sequence starts in the
+  chosen colours instead of switching to them partway through.
+- **design:** The design surface shows the redesigned screens, the five palettes and the home screen
+  widgets.
 - **app:** The home screen widgets can be resized, and the widget picker shows a preview of each one.
 - **app:** The Android build uses Gradle 9.5.0, Android Gradle Plugin 9.3.1 and Kotlin 2.4.20, which
   current stable Flutter requires. `flutter_timezone` moves to 5.1.1 for the same reason.

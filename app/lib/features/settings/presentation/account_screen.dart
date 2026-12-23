@@ -334,10 +334,6 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                         ),
                   child: PersonAvatar(
                     initials: user?.initials ?? '?',
-                    colorSeed: (user?.name ?? '?').codeUnits.fold<int>(
-                      0,
-                      (sum, unit) => sum + unit,
-                    ),
                     size: 96,
                     photoUrl: user?.photoUrl,
                   ),

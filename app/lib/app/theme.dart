@@ -1,104 +1,45 @@
 import 'package:flutter/material.dart';
 
+import '../shared/models/palette_choice.dart';
+import 'palettes.dart';
+
+export 'palettes.dart' show AppPalette;
+
 /// Bundled font families, declared in pubspec.yaml. They are shipped with the
 /// app so typography never depends on a runtime download.
-const _body = 'DMSans';
-const _display = 'Fraunces';
+///
+/// All three are Archivo; Flutter cannot vary a font's width, so the narrower
+/// cuts are separate families.
+class AppFonts {
+  static const body = 'Archivo';
+  static const title = 'ArchivoTitle';
 
-/// Design tokens taken from the approved Figma design.
-class AppPalette {
-  const AppPalette({
-    required this.background,
-    required this.surface,
-    required this.surfaceVariant,
-    required this.primary,
-    required this.onPrimary,
-    required this.accent,
-    required this.accentText,
-    required this.textPrimary,
-    required this.textSecondary,
-    required this.border,
-    required this.error,
-    required this.softPink,
-    required this.softGreen,
-    required this.heroCard,
-    required this.heroCardText,
-    required this.avatarTints,
-  });
-
-  final Color background;
-  final Color surface;
-  final Color surfaceVariant;
-  final Color primary;
-  final Color onPrimary;
-  final Color accent;
-  final Color accentText;
-  final Color textPrimary;
-  final Color textSecondary;
-  final Color border;
-  final Color error;
-  final Color softPink;
-  final Color softGreen;
-  final Color heroCard;
-  final Color heroCardText;
-  final List<Color> avatarTints;
+  /// The large condensed dates. One weight only: 800.
+  static const numeral = 'ArchivoNumeral';
 }
-
-const lightPalette = AppPalette(
-  background: Color(0xFFF8F8F4),
-  surface: Color(0xFFFFFFFF),
-  surfaceVariant: Color(0xFFECEEE9),
-  primary: Color(0xFF293D32),
-  onPrimary: Color(0xFFFFFFFF),
-  accent: Color(0xFFFB8269),
-  accentText: Color(0xFFD75A45),
-  textPrimary: Color(0xFF243029),
-  textSecondary: Color(0xFF7C857F),
-  border: Color(0xFFE5E5DC),
-  error: Color(0xFFB94D38),
-  softPink: Color(0xFFFDE5DE),
-  softGreen: Color(0xFFE6F0DC),
-  heroCard: Color(0xFF293D32),
-  heroCardText: Color(0xFFFFFFFF),
-  avatarTints: [Color(0xFFFFDDD2), Color(0xFFD8E6FF), Color(0xFFDFF4DC), Color(0xFFF1DCFF)],
-);
-
-const darkPalette = AppPalette(
-  background: Color(0xFF0F1512),
-  surface: Color(0xFF18201B),
-  surfaceVariant: Color(0xFF222C26),
-  primary: Color(0xFF4E6B57),
-  onPrimary: Color(0xFFFFFFFF),
-  accent: Color(0xFFFF9C86),
-  accentText: Color(0xFFFF9C86),
-  textPrimary: Color(0xFFEDF1EC),
-  textSecondary: Color(0xFF9BA69F),
-  border: Color(0xFF2B352F),
-  error: Color(0xFFFF8A75),
-  softPink: Color(0xFF3A2622),
-  softGreen: Color(0xFF1E2A22),
-  heroCard: Color(0xFF1E2A22),
-  heroCardText: Color(0xFFEDF1EC),
-  avatarTints: [Color(0xFF4A2F29), Color(0xFF25334A), Color(0xFF26382A), Color(0xFF35263F)],
-);
 
 /// Shared sizing tokens so every screen uses the same rhythm.
 class AppSpacing {
   static const double screenPadding = 20;
-  static const double cardRadius = 22;
-  static const double sheetRadius = 28;
-  static const double fieldRadius = 14;
+  static const double cardRadius = 10;
+  static const double sheetRadius = 20;
+  static const double fieldRadius = 10;
   static const double minTouchTarget = 48;
 }
 
 /// Convenience accessor for the active palette inside widgets.
 AppPalette paletteOf(BuildContext context) =>
-    Theme.of(context).brightness == Brightness.dark ? darkPalette : lightPalette;
+    Theme.of(context).extension<AppPalette>() ??
+    (Theme.of(context).brightness == Brightness.dark
+        ? appPalettes[PaletteChoice.fallback]!.dark
+        : appPalettes[PaletteChoice.fallback]!.light);
 
 class AppTheme {
-  static ThemeData light() => _build(lightPalette, Brightness.light);
+  static ThemeData light([PaletteChoice choice = PaletteChoice.fallback]) =>
+      _build(appPalettes[choice]!.light, Brightness.light);
 
-  static ThemeData dark() => _build(darkPalette, Brightness.dark);
+  static ThemeData dark([PaletteChoice choice = PaletteChoice.fallback]) =>
+      _build(appPalettes[choice]!.dark, Brightness.dark);
 
   static ThemeData _build(AppPalette palette, Brightness brightness) {
     final base = ThemeData(brightness: brightness, useMaterial3: true);
@@ -109,8 +50,8 @@ class AppTheme {
     ).copyWith(
       primary: palette.primary,
       onPrimary: palette.onPrimary,
-      secondary: palette.accent,
-      onSecondary: Colors.white,
+      secondary: palette.celebration,
+      onSecondary: palette.onCelebration,
       surface: palette.surface,
       onSurface: palette.textPrimary,
       error: palette.error,
@@ -125,7 +66,7 @@ class AppTheme {
       double height = 1.3,
     }) =>
         TextStyle(
-          fontFamily: _body,
+          fontFamily: AppFonts.body,
           fontSize: size,
           fontWeight: weight,
           color: color ?? palette.textPrimary,
@@ -139,7 +80,7 @@ class AppTheme {
       double? spacing,
     }) =>
         TextStyle(
-          fontFamily: _display,
+          fontFamily: AppFonts.title,
           fontSize: size,
           fontWeight: weight,
           color: palette.textPrimary,
@@ -149,14 +90,14 @@ class AppTheme {
 
     // Every Material text role is defined so no widget falls back to Roboto.
     final textTheme = TextTheme(
-      displayLarge: display(size: 46, spacing: -1.8),
-      displayMedium: display(size: 38, spacing: -1.5),
-      displaySmall: display(size: 30, spacing: -1.2),
-      headlineLarge: display(size: 28, spacing: -1),
-      headlineMedium: display(size: 24, spacing: -0.8),
-      headlineSmall: display(size: 22, spacing: -0.6),
-      titleLarge: body(size: 20, weight: FontWeight.w700, spacing: -0.5),
-      titleMedium: body(size: 18, weight: FontWeight.w700, spacing: -0.4),
+      displayLarge: display(size: 46, spacing: -0.5),
+      displayMedium: display(size: 38, spacing: -0.4),
+      displaySmall: display(size: 30, spacing: -0.3),
+      headlineLarge: display(size: 28, spacing: -0.3),
+      headlineMedium: display(size: 24, spacing: -0.2),
+      headlineSmall: display(size: 22, spacing: -0.2),
+      titleLarge: body(size: 20, weight: FontWeight.w700, spacing: -0.2),
+      titleMedium: body(size: 18, weight: FontWeight.w700, spacing: -0.2),
       titleSmall: body(size: 15, weight: FontWeight.w700),
       bodyLarge: body(size: 16),
       bodyMedium: body(size: 14),
@@ -173,6 +114,7 @@ class AppTheme {
 
     return base.copyWith(
       colorScheme: colorScheme,
+      extensions: [palette],
       scaffoldBackgroundColor: palette.background,
       textTheme: textTheme,
       appBarTheme: AppBarTheme(
@@ -208,7 +150,7 @@ class AppTheme {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppSpacing.fieldRadius),
-          borderSide: BorderSide(color: palette.accent, width: 1.6),
+          borderSide: BorderSide(color: palette.primary, width: 1.6),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppSpacing.fieldRadius),
@@ -228,9 +170,9 @@ class AppTheme {
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          foregroundColor: palette.accentText,
+          foregroundColor: palette.primary,
           minimumSize: const Size(0, AppSpacing.minTouchTarget),
-          textStyle: textTheme.labelLarge?.copyWith(color: palette.accentText),
+          textStyle: textTheme.labelLarge?.copyWith(color: palette.primary),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
@@ -246,23 +188,42 @@ class AppTheme {
       ),
       chipTheme: ChipThemeData(
         backgroundColor: palette.surface,
-        selectedColor: palette.primary,
+        selectedColor: palette.textPrimary,
         side: BorderSide(color: palette.border),
-        labelStyle: textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w700),
-        shape: const StadiumBorder(),
+        labelStyle: textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w500),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
       ),
-      floatingActionButtonTheme: FloatingActionButtonThemeData(
-        backgroundColor: palette.accent,
-        foregroundColor: Colors.white,
-        elevation: 6,
-        shape: const CircleBorder(),
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: SegmentedButton.styleFrom(
+          backgroundColor: palette.surface,
+          foregroundColor: palette.textPrimary,
+          selectedBackgroundColor: palette.primary,
+          selectedForegroundColor: palette.onPrimary,
+          side: BorderSide(color: palette.border),
+          minimumSize: const Size(0, AppSpacing.minTouchTarget),
+          textStyle: textTheme.labelLarge,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppSpacing.fieldRadius),
+          ),
+        ),
       ),
-      navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: palette.surface,
-        indicatorColor: palette.surfaceVariant,
-        elevation: 0,
-        height: 68,
-        labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+      switchTheme: SwitchThemeData(
+        trackColor: WidgetStateProperty.resolveWith(
+          (states) =>
+              states.contains(WidgetState.selected) ? palette.primary : palette.background,
+        ),
+        thumbColor: WidgetStateProperty.resolveWith(
+          (states) =>
+              states.contains(WidgetState.selected) ? palette.onPrimary : palette.textSecondary,
+        ),
+        trackOutlineColor: WidgetStateProperty.resolveWith(
+          (states) =>
+              states.contains(WidgetState.selected) ? palette.primary : palette.textSecondary,
+        ),
+      ),
+      checkboxTheme: CheckboxThemeData(
+        side: BorderSide(color: palette.textSecondary, width: 2),
+        checkColor: WidgetStatePropertyAll(palette.onPrimary),
       ),
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: palette.background,

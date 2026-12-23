@@ -19,7 +19,9 @@ import '../../photos/photo_providers.dart';
 import '../../photos/presentation/photo_viewer_screen.dart';
 import '../birthday_providers.dart';
 import '../../settings/settings_providers.dart';
+import 'birthday_date_picker.dart';
 import 'reminder_editor.dart';
+import 'reminder_row.dart';
 
 const _relationships = <String>['Family', 'Friend', 'Colleague', 'Other'];
 
@@ -75,14 +77,12 @@ class _BirthdayForm extends ConsumerStatefulWidget {
 class _BirthdayFormState extends ConsumerState<_BirthdayForm> {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
-  final _yearController = TextEditingController();
   final _phoneController = TextEditingController();
   final _emailController = TextEditingController();
   final _notesController = TextEditingController();
   final _giftController = TextEditingController();
 
-  int? _month;
-  int? _day;
+  BirthDate? _date;
   String? _relationship;
   List<String> _giftIdeas = [];
   List<Reminder> _reminders = [];
@@ -90,6 +90,9 @@ class _BirthdayFormState extends ConsumerState<_BirthdayForm> {
   bool _remindersEnabled = false;
   bool _saving = false;
   bool _uploadingPhoto = false;
+
+  /// Opens once and stays open: hiding a field again would hide its error too.
+  late bool _showDetails = _isEditing;
 
   bool get _isEditing => widget.existing != null;
 
@@ -101,9 +104,11 @@ class _BirthdayFormState extends ConsumerState<_BirthdayForm> {
     if (existing == null) return;
 
     _nameController.text = existing.name;
-    _month = existing.birthdayMonth;
-    _day = existing.birthdayDay;
-    _yearController.text = existing.birthYear?.toString() ?? '';
+    _date = (
+      month: existing.birthdayMonth,
+      day: existing.birthdayDay,
+      year: existing.birthYear,
+    );
     _relationship = existing.relationship;
     _phoneController.text = existing.phone ?? '';
     _emailController.text = existing.email ?? '';
@@ -117,87 +122,11 @@ class _BirthdayFormState extends ConsumerState<_BirthdayForm> {
   @override
   void dispose() {
     _nameController.dispose();
-    _yearController.dispose();
     _phoneController.dispose();
     _emailController.dispose();
     _notesController.dispose();
     _giftController.dispose();
     super.dispose();
-  }
-
-  Future<void> _pickBirthday() async {
-    final palette = paletteOf(context);
-    var month = _month ?? 1;
-    var day = _day ?? 1;
-
-    final result = await showDialog<bool>(
-      context: context,
-      builder: (context) => StatefulBuilder(
-        builder: (context, setDialogState) {
-          final maxDay = DateTime(2024, month + 1, 0).day;
-          if (day > maxDay) day = maxDay;
-
-          return AlertDialog(
-            title: const Text('Birthday'),
-            content: Row(
-              children: [
-                Expanded(
-                  child: DropdownButtonFormField<int>(
-                    initialValue: month,
-                    isExpanded: true,
-                    decoration: const InputDecoration(labelText: 'Month'),
-                    items: [
-                      for (var index = 1; index <= 12; index += 1)
-                        DropdownMenuItem(
-                          value: index,
-                          child: Text(monthName(index)),
-                        ),
-                    ],
-                    onChanged: (value) =>
-                        setDialogState(() => month = value ?? month),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: DropdownButtonFormField<int>(
-                    initialValue: day,
-                    isExpanded: true,
-                    decoration: const InputDecoration(labelText: 'Day'),
-                    items: [
-                      for (var index = 1; index <= maxDay; index += 1)
-                        DropdownMenuItem(value: index, child: Text('$index')),
-                    ],
-                    onChanged: (value) =>
-                        setDialogState(() => day = value ?? day),
-                  ),
-                ),
-              ],
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.of(context).pop(false),
-                style: TextButton.styleFrom(
-                  foregroundColor: palette.textSecondary,
-                ),
-                child: const Text('Cancel'),
-              ),
-              FilledButton(
-                onPressed: () => Navigator.of(context).pop(true),
-                style: FilledButton.styleFrom(minimumSize: const Size(0, 44)),
-                child: const Text('Set'),
-              ),
-            ],
-          );
-        },
-      ),
-    );
-
-    if (result == true) {
-      setState(() {
-        _month = month;
-        _day = day;
-      });
-    }
   }
 
   Future<void> _pickPhoto() async {
@@ -277,9 +206,9 @@ class _BirthdayFormState extends ConsumerState<_BirthdayForm> {
   Birthday _buildBirthday() => Birthday(
     id: widget.existing?.id ?? '',
     name: _nameController.text.trim(),
-    birthdayMonth: _month!,
-    birthdayDay: _day!,
-    birthYear: int.tryParse(_yearController.text.trim()),
+    birthdayMonth: _date!.month,
+    birthdayDay: _date!.day,
+    birthYear: _date!.year,
     relationship: (_relationship == null || _relationship!.isEmpty)
         ? null
         : _relationship,
@@ -312,7 +241,7 @@ class _BirthdayFormState extends ConsumerState<_BirthdayForm> {
 
   Future<void> _save() async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
-    if (_month == null || _day == null) {
+    if (_date == null) {
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(const SnackBar(content: Text('Pick the birthday date.')));
@@ -393,6 +322,7 @@ class _BirthdayFormState extends ConsumerState<_BirthdayForm> {
 
     return Scaffold(
       appBar: AppBar(
+        leading: Navigator.canPop(context) ? const CloseButton() : null,
         title: Text(_isEditing ? 'Edit birthday' : 'Add birthday'),
       ),
       body: Form(
@@ -405,197 +335,99 @@ class _BirthdayFormState extends ConsumerState<_BirthdayForm> {
             40,
           ),
           children: [
-            Center(
-              child: Column(
-                children: [
-                  GestureDetector(
-                    // An existing photo opens full screen; without one the
-                    // avatar is another way to start adding it.
-                    onTap: _uploadingPhoto
-                        ? null
-                        : _photoUrl == null
-                        ? _pickPhoto
-                        : () => PhotoViewerScreen.show(
-                            context,
-                            _photoUrl!,
-                            label: _nameController.text.trim(),
-                          ),
-                    child: PersonAvatar(
-                      initials: _nameController.text.trim().isEmpty
-                          ? '?'
-                          : _nameController.text
-                                .trim()
-                                .substring(0, 1)
-                                .toUpperCase(),
-                      colorSeed: _nameController.text.length,
-                      size: 84,
-                      photoUrl: _photoUrl,
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      TextButton.icon(
-                        onPressed: _uploadingPhoto ? null : _pickPhoto,
-                        icon: _uploadingPhoto
-                            ? const SizedBox(
-                                height: 16,
-                                width: 16,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                ),
-                              )
-                            : const Icon(Icons.photo_camera_outlined, size: 18),
-                        label: Text(
-                          _photoUrl == null ? 'Add photo' : 'Change photo',
-                        ),
-                      ),
-                      if (_photoUrl != null)
-                        TextButton(
-                          onPressed: () => setState(() => _photoUrl = null),
-                          style: TextButton.styleFrom(
-                            foregroundColor: palette.error,
-                          ),
-                          child: const Text('Remove'),
-                        ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 16),
-            TextFormField(
-              controller: _nameController,
-              textCapitalization: TextCapitalization.words,
-              decoration: const InputDecoration(
-                labelText: 'Name *',
-                hintText: 'Sarah Tan',
-              ),
-              validator: Validators.name,
-              onChanged: (_) => setState(() {}),
-            ),
-            const SizedBox(height: 14),
-            InkWell(
-              onTap: _pickBirthday,
-              borderRadius: BorderRadius.circular(AppSpacing.fieldRadius),
-              child: InputDecorator(
-                decoration: const InputDecoration(labelText: 'Birthday *'),
-                child: Text(
-                  _month == null || _day == null
-                      ? 'Select month and day'
-                      : '$_day ${monthName(_month!)}',
-                  style: text.bodyLarge?.copyWith(
-                    color: _month == null
-                        ? palette.textSecondary
-                        : palette.textPrimary,
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              '29 February birthdays are celebrated on 28 February in non-leap years.',
-              style: text.bodySmall?.copyWith(color: palette.textSecondary),
-            ),
-            const SizedBox(height: 14),
-            TextFormField(
-              controller: _yearController,
-              keyboardType: TextInputType.number,
-              decoration: const InputDecoration(
-                labelText: 'Birth year (optional)',
-                hintText: '2000',
-              ),
-              validator: Validators.birthYear,
-            ),
-            const SizedBox(height: 14),
-            DropdownButtonFormField<String>(
-              initialValue: _relationship,
-              isExpanded: true,
-              decoration: const InputDecoration(labelText: 'Relationship'),
-              items: [
-                const DropdownMenuItem<String>(
-                  value: null,
-                  child: Text('None'),
-                ),
-                for (final relationship in _relationships)
-                  DropdownMenuItem(
-                    value: relationship,
-                    child: Text(relationship),
-                  ),
-              ],
-              onChanged: (value) => setState(() => _relationship = value),
-            ),
-            const SizedBox(height: 14),
-            TextFormField(
-              controller: _phoneController,
-              keyboardType: TextInputType.phone,
-              decoration: const InputDecoration(labelText: 'Phone'),
-              validator: Validators.phone,
-            ),
-            const SizedBox(height: 14),
-            TextFormField(
-              controller: _emailController,
-              keyboardType: TextInputType.emailAddress,
-              decoration: const InputDecoration(labelText: 'Email'),
-              validator: (value) => Validators.email(value, required: false),
-            ),
-            const SizedBox(height: 14),
-            TextFormField(
-              controller: _notesController,
-              maxLines: 4,
-              decoration: const InputDecoration(
-                labelText: 'Notes',
-                hintText: 'Likes travelling, allergic to nuts...',
-                alignLabelWithHint: true,
-              ),
-            ),
-            const SizedBox(height: 22),
-            Text('Gift ideas', style: text.titleSmall),
-            const SizedBox(height: 10),
             Row(
               children: [
-                Expanded(
-                  child: TextField(
-                    controller: _giftController,
-                    decoration: const InputDecoration(
-                      hintText: 'Add a gift idea',
-                    ),
-                    onSubmitted: (_) => _addGiftIdea(),
-                  ),
+                GestureDetector(
+                  // An existing photo opens full screen; without one the
+                  // avatar is another way to start adding it.
+                  onTap: _uploadingPhoto
+                      ? null
+                      : _photoUrl == null
+                      ? _pickPhoto
+                      : () => PhotoViewerScreen.show(
+                          context,
+                          _photoUrl!,
+                          label: _nameController.text.trim(),
+                        ),
+                  child: _photoUrl == null && _nameController.text.trim().isEmpty
+                      ? CircleAvatar(
+                          radius: 36,
+                          backgroundColor: palette.tint,
+                          child: Icon(Icons.photo_camera_outlined, color: palette.primary),
+                        )
+                      : PersonAvatar(
+                          initials: _nameController.text.trim().isEmpty
+                              ? '?'
+                              : _nameController.text.trim().substring(0, 1).toUpperCase(),
+                          size: 72,
+                          photoUrl: _photoUrl,
+                        ),
                 ),
-                const SizedBox(width: 8),
-                IconButton.filled(
-                  onPressed: _addGiftIdea,
-                  icon: const Icon(Icons.add),
-                  tooltip: 'Add gift idea',
-                  style: IconButton.styleFrom(
-                    backgroundColor: palette.primary,
-                    foregroundColor: palette.onPrimary,
+                const SizedBox(width: 14),
+                Expanded(
+                  child: TextFormField(
+                    controller: _nameController,
+                    textCapitalization: TextCapitalization.words,
+                    decoration: const InputDecoration(labelText: 'Name'),
+                    validator: Validators.name,
+                    onChanged: (_) => setState(() {}),
                   ),
                 ),
               ],
             ),
-            if (_giftIdeas.isNotEmpty) ...[
-              const SizedBox(height: 12),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (final idea in _giftIdeas)
-                    Chip(
-                      label: Text(idea),
-                      onDeleted: () => setState(
-                        () => _giftIdeas = _giftIdeas
-                            .where((entry) => entry != idea)
-                            .toList(),
+            Row(
+              children: [
+                TextButton(
+                  onPressed: _uploadingPhoto ? null : _pickPhoto,
+                  child: _uploadingPhoto
+                      ? const SizedBox(
+                          height: 16,
+                          width: 16,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : Text(_photoUrl == null ? 'Add photo' : 'Change photo'),
+                ),
+                if (_photoUrl != null)
+                  TextButton(
+                    onPressed: () => setState(() => _photoUrl = null),
+                    style: TextButton.styleFrom(foregroundColor: palette.error),
+                    child: const Text('Remove'),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            BirthDateField(
+              value: _date,
+              onChanged: (date) => setState(() => _date = date),
+            ),
+            const SizedBox(height: 14),
+            Text('Relationship', style: text.titleMedium),
+            const SizedBox(height: 6),
+            Wrap(
+              spacing: 8,
+              children: [
+                for (final relationship in _relationships)
+                  ChoiceChip(
+                    label: Text(
+                      relationship,
+                      style: text.bodyMedium?.copyWith(
+                        color: _relationship == relationship
+                            ? palette.background
+                            : palette.textPrimary,
+                        fontWeight: _relationship == relationship
+                            ? FontWeight.w700
+                            : FontWeight.w500,
                       ),
-                      deleteIcon: const Icon(Icons.close, size: 16),
                     ),
-                ],
-              ),
-            ],
-            const SizedBox(height: 22),
+                    selected: _relationship == relationship,
+                    showCheckmark: false,
+                    // Tapping the chosen one again clears it: it is optional.
+                    onSelected: (selected) =>
+                        setState(() => _relationship = selected ? relationship : null),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 10),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
               value: _remindersEnabled,
@@ -603,90 +435,51 @@ class _BirthdayFormState extends ConsumerState<_BirthdayForm> {
                 setState(() => _remindersEnabled = value);
                 if (value && _reminders.isEmpty) await _addDefaultReminder();
               },
-              title: Text('Enable reminders', style: text.titleSmall),
+              title: Text('Remind me', style: text.titleMedium),
               subtitle: Text(
-                'Push notifications before the birthday, sent in your timezone.',
-                style: text.bodySmall,
+                'Push notifications before the birthday, in your timezone.',
+                style: text.bodyMedium?.copyWith(color: palette.textSecondary),
               ),
             ),
             if (_remindersEnabled) ...[
-              const SizedBox(height: 6),
               for (final reminder in _reminders)
-                Card(
-                  margin: const EdgeInsets.only(bottom: 8),
-                  child: ListTile(
-                    title: Text(reminder.label),
-                    subtitle: Text(formatReminderTime(reminder.reminderTime)),
-                    trailing: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Switch(
-                          value: reminder.enabled,
-                          onChanged: (value) => setState(() {
-                            _reminders = _reminders
-                                .map(
-                                  (entry) => entry.id == reminder.id
-                                      ? entry.copyWith(enabled: value)
-                                      : entry,
-                                )
-                                .toList();
-                          }),
-                        ),
-                        IconButton(
-                          tooltip: 'Remove reminder',
-                          onPressed: () => setState(
-                            () => _reminders = _reminders
-                                .where((entry) => entry.id != reminder.id)
-                                .toList(),
-                          ),
-                          icon: Icon(
-                            Icons.delete_outline,
-                            color: palette.error,
-                          ),
-                        ),
-                      ],
-                    ),
-                    onTap: () async {
-                      final parts = reminder.reminderTime.split(':');
-                      final picked = await showTimePicker(
-                        context: context,
-                        initialTime: TimeOfDay(
-                          hour: int.tryParse(parts.first) ?? 9,
-                          minute: int.tryParse(parts.last) ?? 0,
-                        ),
-                      );
-                      if (picked == null) return;
-                      setState(() {
-                        _reminders = _reminders
-                            .map(
-                              (entry) => entry.id == reminder.id
-                                  ? entry.copyWith(
-                                      reminderTime: toReminderTimeValue(
-                                        picked.hour,
-                                        picked.minute,
-                                      ),
-                                    )
-                                  : entry,
-                            )
-                            .toList();
-                      });
-                    },
+                ReminderRow(
+                  reminder: reminder,
+                  onTap: () => _pickReminderTime(reminder),
+                  onToggle: (value) => _replaceReminder(reminder.copyWith(enabled: value)),
+                  onDelete: () => setState(
+                    () => _reminders = _reminders
+                        .where((entry) => entry.id != reminder.id)
+                        .toList(),
                   ),
                 ),
-              OutlinedButton.icon(
-                onPressed: () async {
-                  final created = await showAddReminderDialog(
-                    context,
-                    existing: _reminders,
-                  );
-                  if (created != null) {
-                    setState(() => _reminders = [..._reminders, created]);
-                  }
-                },
-                icon: const Icon(Icons.add_alarm_outlined, size: 18),
-                label: const Text('Add another reminder'),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  onPressed: () async {
+                    final created = await showAddReminderDialog(context, existing: _reminders);
+                    if (created != null) {
+                      setState(() => _reminders = [..._reminders, created]);
+                    }
+                  },
+                  icon: const Icon(Icons.add, size: 20),
+                  label: const Text('Add another reminder'),
+                ),
               ),
             ],
+            const SizedBox(height: 8),
+            if (_showDetails)
+              ..._details(context)
+            else
+              Card(
+                clipBehavior: Clip.antiAlias,
+                child: ListTile(
+                  title: Text('More details', style: text.titleSmall),
+                  subtitle: const Text('Gift ideas, notes, phone and email'),
+                  trailing: const Icon(Icons.expand_more),
+                  onTap: () => setState(() => _showDetails = true),
+                ),
+              ),
           ],
         ),
       ),
@@ -717,5 +510,101 @@ class _BirthdayFormState extends ConsumerState<_BirthdayForm> {
               ),
       ),
     );
+  }
+
+  void _replaceReminder(Reminder updated) => setState(
+    () => _reminders = [
+      for (final entry in _reminders) entry.id == updated.id ? updated : entry,
+    ],
+  );
+
+  Future<void> _pickReminderTime(Reminder reminder) async {
+    final parts = reminder.reminderTime.split(':');
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay(
+        hour: int.tryParse(parts.first) ?? 9,
+        minute: int.tryParse(parts.last) ?? 0,
+      ),
+    );
+    if (picked == null) return;
+    _replaceReminder(
+      reminder.copyWith(reminderTime: toReminderTimeValue(picked.hour, picked.minute)),
+    );
+  }
+
+  List<Widget> _details(BuildContext context) {
+    final palette = paletteOf(context);
+    final text = Theme.of(context).textTheme;
+
+    return [
+      Text('Gift ideas', style: text.titleMedium),
+      const SizedBox(height: 8),
+      Row(
+        children: [
+          Expanded(
+            child: TextField(
+              controller: _giftController,
+              decoration: const InputDecoration(hintText: 'Add a gift idea'),
+              onSubmitted: (_) => _addGiftIdea(),
+            ),
+          ),
+          const SizedBox(width: 8),
+          IconButton.filled(
+            onPressed: _addGiftIdea,
+            icon: const Icon(Icons.add),
+            tooltip: 'Add gift idea',
+            style: IconButton.styleFrom(
+              backgroundColor: palette.primary,
+              foregroundColor: palette.onPrimary,
+              fixedSize: const Size.square(AppSpacing.minTouchTarget),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppSpacing.fieldRadius),
+              ),
+            ),
+          ),
+        ],
+      ),
+      if (_giftIdeas.isNotEmpty) ...[
+        const SizedBox(height: 10),
+        Wrap(
+          spacing: 8,
+          children: [
+            for (final idea in _giftIdeas)
+              Chip(
+                label: Text(idea),
+                onDeleted: () => setState(
+                  () => _giftIdeas = _giftIdeas.where((entry) => entry != idea).toList(),
+                ),
+                deleteIcon: const Icon(Icons.close, size: 16),
+              ),
+          ],
+        ),
+      ],
+      const SizedBox(height: 18),
+      TextFormField(
+        controller: _notesController,
+        maxLines: 4,
+        decoration: const InputDecoration(
+          labelText: 'Notes',
+          hintText: 'Likes travelling, allergic to nuts...',
+          alignLabelWithHint: true,
+        ),
+      ),
+      const SizedBox(height: 14),
+      TextFormField(
+        controller: _phoneController,
+        keyboardType: TextInputType.phone,
+        decoration: const InputDecoration(labelText: 'Phone'),
+        validator: Validators.phone,
+      ),
+      const SizedBox(height: 14),
+      TextFormField(
+        controller: _emailController,
+        keyboardType: TextInputType.emailAddress,
+        decoration: const InputDecoration(labelText: 'Email'),
+        validator: (value) => Validators.email(value, required: false),
+      ),
+    ];
   }
 }

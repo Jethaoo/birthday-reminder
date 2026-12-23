@@ -47,7 +47,7 @@ export function LoadingStatesScreen() {
         <div className="mt-3">
           <Card>
             <div className="flex items-center gap-3">
-              <span className="h-10 w-10 animate-pulse rounded-full" style={{ background: p.surfaceVariant }} />
+              <span className="h-10 w-10 animate-pulse rounded-full" style={{ background: p.tint }} />
               <span className="text-[13px]" style={{ color: p.textSecondary }}>
                 Uploading photo…
               </span>
@@ -65,11 +65,11 @@ export function ErrorStatesScreen() {
       <ErrorState message="We could not load your birthdays." />
       <div className="mt-4" style={{ borderTop: `1px solid ${p.border}`, paddingTop: 16 }}>
         <Label>No internet connection</Label>
-        <div className="mt-3 rounded-[18px] p-4" style={{ background: p.softPink }}>
-          <p className="text-[13px] font-semibold" style={{ color: p.accentText }}>
+        <div className="mt-3 rounded-[10px] p-4" style={{ background: p.tint }}>
+          <p className="text-[13px] font-semibold" style={{ color: p.primary }}>
             You are offline. Changes are disabled until you reconnect.
           </p>
-          <p className="mt-1 text-[12px]" style={{ color: p.accentText }}>
+          <p className="mt-1 text-[12px]" style={{ color: p.primary }}>
             Cached data is shown until the connection returns.
           </p>
         </div>
@@ -100,7 +100,7 @@ export function ErrorStatesScreen() {
 
 function FieldError({ text }: { text: string }) {
   return (
-    <div className="rounded-[14px] px-4 py-3" style={{ border: `1px solid ${p.error}`, background: p.surface }}>
+    <div className="rounded-[10px] px-4 py-3" style={{ border: `1px solid ${p.error}`, background: p.surface }}>
       <span className="text-[12px]" style={{ color: p.error }}>
         {text}
       </span>
@@ -145,7 +145,7 @@ export function NotificationsScreen() {
       </div>
       <div className="mt-6">
         <Label>In-app banner while using the app</Label>
-        <div className="mt-3 rounded-[14px] p-4" style={{ background: p.primary, color: p.onPrimary }}>
+        <div className="mt-3 rounded-[10px] p-4" style={{ background: p.primary, color: p.onPrimary }}>
           <p className="text-[13px] font-bold">🎉 It's Sarah Tan's birthday today!</p>
         </div>
       </div>
@@ -169,7 +169,7 @@ export function SuccessScreen() {
       <div className="mt-3 space-y-3">
         <Card>
           <div className="flex items-center gap-3">
-            <span className="grid h-9 w-9 place-items-center rounded-full" style={{ background: p.softGreen }}>
+            <span className="grid h-9 w-9 place-items-center rounded-full" style={{ background: p.tint }}>
               ✓
             </span>
             <span>
@@ -182,7 +182,7 @@ export function SuccessScreen() {
         </Card>
         <Card>
           <div className="flex items-center gap-3">
-            <span className="grid h-9 w-9 place-items-center rounded-full" style={{ background: p.softGreen }}>
+            <span className="grid h-9 w-9 place-items-center rounded-full" style={{ background: p.tint }}>
               ✓
             </span>
             <span>

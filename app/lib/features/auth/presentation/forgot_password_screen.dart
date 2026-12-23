@@ -60,7 +60,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
           children: [
             Text(
               'Forgot password',
-              style: text.displaySmall?.copyWith(fontSize: 28),
+              style: text.displaySmall,
             ),
             const SizedBox(height: 8),
             Text(
@@ -72,7 +72,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: palette.softGreen,
+                  color: palette.tint,
                   borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
                 ),
                 child: Text(

@@ -1,63 +1,68 @@
 import {
   Avatar,
+  BigDate,
   BirthdayRow,
   BottomNav,
+  CalendarPage,
   Card,
   Chip,
   Label,
-  MonthlySummaryCard,
-  Pill,
+  LeadPage,
   PrimaryButton,
   ReminderRow,
+  RuledHeading,
   ScreenFrame,
+  SecondaryButton,
   SectionHeader,
   TextButton,
-  TodayCard,
   Toggle,
+  WeekStrip,
 } from '../components'
-import { contacts, people, todayPeople, upcomingPeople } from '../data'
-import { countdownLabel, light, relationshipFilters, reminderLabel, typography } from '../theme'
+import { ageOf, contacts, people, todayPeople, upcomingPeople, type Person } from '../data'
+import {
+  countdownLabel,
+  dark as darkPalette,
+  light,
+  relationshipFilters,
+  reminderLabel,
+  typography,
+} from '../theme'
 
 const p = light
-const currentYear = new Date().getFullYear()
 
-export function HomeScreen() {
-  const today = todayPeople[0] ?? people[0]
+export function HomeScreen({ dark = false }: { dark?: boolean }) {
+  const palette = dark ? darkPalette : light
+  // Dark shows the other lead: nobody today, so the next birthday takes the page.
+  const lead = dark ? upcomingPeople[0] : todayPeople[0]
+  const next = upcomingPeople.filter((person) => person !== lead).slice(0, 3)
   return (
-    <ScreenFrame title="Home" sub="Today, coming up, monthly summary">
-      <header className="flex items-start justify-between">
-        <div>
-          <p className="text-[13px] font-semibold" style={{ color: p.textSecondary }}>
-            Tuesday, 23 September
-          </p>
-          <h1 className={`mt-1 ${typography.display}`}>Good morning 👋</h1>
-        </div>
-        <span
-          className="grid h-11 w-11 place-items-center rounded-full text-[13px] font-bold"
-          style={{ background: p.primary, color: p.onPrimary }}
-        >
-          JD
-        </span>
+    <ScreenFrame
+      title="Home"
+      sub={dark ? 'Dark, nobody has a birthday today' : 'A birthday today, the week, coming up'}
+      palette={palette}
+      dark={dark}
+    >
+      <header className="flex items-center justify-between">
+        <h1 className={typography.display}>Good morning</h1>
+        <Avatar person={{ initials: 'JD' }} palette={palette} />
       </header>
-
-      <section className="mt-8">
-        <SectionHeader title="Today's birthdays" trailing={<Pill>1 today</Pill>} />
-        <TodayCard person={today} />
+      <div className="mt-4">
+        <LeadPage person={lead} palette={palette} />
+      </div>
+      <div className="mt-4">
+        <WeekStrip initials={dark ? {} : { 23: 'ST' }} palette={palette} />
+      </div>
+      <section className="mt-5">
+        <SectionHeader
+          title="Coming up"
+          palette={palette}
+          trailing={<TextButton palette={palette}>View all</TextButton>}
+        />
+        {next.map((person) => (
+          <BirthdayRow key={person.id} person={person} palette={palette} showMonth />
+        ))}
       </section>
-
-      <section className="mt-8">
-        <SectionHeader title="Coming up" trailing={<TextButton>View all</TextButton>} />
-        <div className="space-y-2">
-          {upcomingPeople.slice(0, 3).map((person) => (
-            <BirthdayRow key={person.id} person={person} />
-          ))}
-        </div>
-      </section>
-
-      <section className="mt-6">
-        <MonthlySummaryCard />
-      </section>
-      <BottomNav active="Home" />
+      <BottomNav active="Home" palette={palette} />
     </ScreenFrame>
   )
 }
@@ -65,16 +70,7 @@ export function HomeScreen() {
 export function HomeEmptyScreen() {
   return (
     <ScreenFrame title="Home — empty" sub="No birthdays yet">
-      <h1 className={typography.display}>Good morning 👋</h1>
-      <div className="mt-6">
-        <SectionHeader title="Today's birthdays" />
-        <Card>
-          <b className="block text-[15px]">No birthdays today</b>
-          <span className="text-[12px]" style={{ color: p.textSecondary }}>
-            Enjoy the day! 🎉
-          </span>
-        </Card>
-      </div>
+      <h1 className={typography.display}>Good morning</h1>
       <div className="mt-6 flex flex-col items-center px-2 py-8 text-center">
         <span className="text-[40px]">🎂</span>
         <p className="mt-4 text-[16px] font-bold">No birthdays yet</p>
@@ -90,44 +86,41 @@ export function HomeEmptyScreen() {
   )
 }
 
+function MonthGroup({ title, members }: { title: string; members: Person[] }) {
+  return (
+    <section className="mt-6">
+      <RuledHeading title={title} trailing={members.length === 1 ? '1 birthday' : `${members.length} birthdays`} />
+      {members.map((person) => (
+        <BirthdayRow key={person.id} person={person} />
+      ))}
+    </section>
+  )
+}
+
 export function BirthdaysScreen() {
   return (
-    <ScreenFrame title="Birthdays" sub="Search, filters, sort, list">
+    <ScreenFrame title="Birthdays" sub="Search, filters, sort, grouped by month">
       <div className="flex items-center justify-between">
         <h1 className={typography.display}>Birthdays</h1>
-        <span
-          className="flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[12px] font-bold"
-          style={{ background: p.surface, border: `1px solid ${p.border}` }}
-        >
-          ⇅ Upcoming
-        </span>
+        <span className="text-[14px] font-bold">≡ Upcoming</span>
       </div>
       <label
-        className="mt-4 flex items-center gap-2 rounded-[16px] px-4 py-3 text-[14px]"
-        style={{ background: p.surfaceVariant, color: p.textSecondary }}
+        className="mt-4 flex items-center gap-3 rounded-[10px] px-4 py-3 text-[14px]"
+        style={{ background: p.surface, border: `1px solid ${p.border}` }}
       >
         <span>⌕</span>
-        <input
-          className="w-full bg-transparent outline-none"
-          placeholder="Search birthdays..."
-          style={{ color: p.textPrimary }}
-        />
+        <input className="w-full bg-transparent outline-none" placeholder="Search birthdays..." />
       </label>
-      <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
+      <div className="no-scrollbar mt-4 flex gap-2 overflow-x-auto pb-1">
         {relationshipFilters.map((filter, index) => (
           <Chip key={filter} active={index === 0}>
             {filter}
           </Chip>
         ))}
       </div>
-      <div className="mt-6 space-y-2">
-        {people.slice(0, 4).map((person) => (
-          <BirthdayRow key={person.id} person={person} />
-        ))}
-        <p className="pt-3 text-center text-[12px]" style={{ color: p.textSecondary }}>
-          5 birthdays
-        </p>
-      </div>
+      <MonthGroup title="September" members={people.filter((person) => person.month === 9)} />
+      <MonthGroup title="October" members={people.filter((person) => person.month === 10)} />
+      <MonthGroup title="February 2027" members={people.filter((person) => person.month === 2)} />
       <BottomNav active="Birthdays" />
     </ScreenFrame>
   )
@@ -138,8 +131,8 @@ export function BirthdaysNoResultsScreen() {
     <ScreenFrame title="Birthdays — no results" sub="Search and filter empty state">
       <h1 className={typography.display}>Birthdays</h1>
       <label
-        className="mt-4 flex items-center gap-2 rounded-[16px] px-4 py-3 text-[14px]"
-        style={{ background: p.surfaceVariant, color: p.textSecondary }}
+        className="mt-4 flex items-center gap-2 rounded-[10px] px-4 py-3 text-[14px]"
+        style={{ background: p.surface, border: `1px solid ${p.border}` }}
       >
         <span>⌕</span>
         <input className="w-full bg-transparent outline-none" value="zzz" readOnly style={{ color: p.textPrimary }} />
@@ -156,206 +149,261 @@ export function BirthdaysNoResultsScreen() {
   )
 }
 
-export function BirthdayDetailsScreen() {
-  const person = people[0]
+export function BirthdayDetailsScreen({ dark = false }: { dark?: boolean }) {
+  const palette = dark ? darkPalette : light
+  const person = dark ? people[1] : people[0]
+  const isToday = person.days === 0
   return (
-    <ScreenFrame title="Birthday details" sub="Photo, countdown, gifts, notes, reminders">
-      <div className="text-center">
-        <div className="flex justify-center">
-          <Avatar person={person} size={88} />
-        </div>
-        <h1 className={`mt-4 ${typography.display}`}>{person.name}</h1>
-        <p className="mt-1 text-[14px]" style={{ color: p.textSecondary }}>
-          {person.day} {person.monthName} · {person.relationship}
-        </p>
-        <div className="mt-3 flex justify-center">
-          <Pill>🎂 Today</Pill>
-        </div>
+    <ScreenFrame
+      title="Birthday details"
+      sub={dark ? 'Dark, counting down' : 'Countdown, reminders, gifts, notes, contact'}
+      palette={palette}
+      dark={dark}
+    >
+      <div className="flex items-center gap-5 text-[20px]">
+        <span className="flex-1">←</span>
+        <span>✎</span>
+        <span style={{ color: palette.error }}>⌫</span>
       </div>
-
-      <div className="mt-6 space-y-3">
-        <Card>
-          <Label>Birthday</Label>
-          <b className="mt-2 block text-[15px]">
-            {person.day} {person.monthName}
-          </b>
-          {person.birthYear ? (
-            <span className="text-[12px]" style={{ color: p.textSecondary }}>
-              Turning {currentYear - person.birthYear}
+      <div className="mt-3 mb-4 flex items-center gap-3.5">
+        <Avatar person={person} palette={palette} size={64} />
+        <span>
+          <h1 className={typography.display}>{person.name}</h1>
+          <span className="text-[14px]" style={{ color: palette.textSecondary }}>
+            {person.relationship}
+          </span>
+        </span>
+      </div>
+      <CalendarPage
+        start={isToday ? 'Wednesday' : 'Monday'}
+        end={person.monthName}
+        celebrating={isToday}
+        palette={palette}
+      >
+        <div className="flex items-center gap-5 px-[18px] py-6">
+          <BigDate size={106}>{person.day}</BigDate>
+          <span>
+            <BigDate size={42}>{countdownLabel(person.days)}</BigDate>
+            <span className="mt-2 block text-[14px]" style={{ color: palette.textSecondary }}>
+              Turns {ageOf(person)}, born {person.birthYear}
             </span>
-          ) : null}
-        </Card>
+          </span>
+        </div>
+      </CalendarPage>
 
-        <Card>
-          <div className="flex items-center justify-between">
-            <Label>Reminders</Label>
-            <TextButton>Add</TextButton>
-          </div>
-          <div className="mt-2 divide-y" style={{ borderColor: p.border }}>
-            {person.reminders.map((reminder) => (
-              <ReminderRow key={reminder.id} reminder={reminder} />
-            ))}
-          </div>
-        </Card>
+      <section className="mt-6">
+        <SectionHeader title="Reminders" palette={palette} trailing={<TextButton palette={palette}>Add</TextButton>} />
+        {person.reminders.map((reminder) => (
+          <ReminderRow key={reminder.id} reminder={reminder} palette={palette} />
+        ))}
+      </section>
 
-        <Card>
-          <Label>Gift ideas</Label>
-          <div className="mt-3 flex flex-wrap gap-2">
-            {person.giftIdeas.map((idea) => (
-              <span
-                key={idea}
-                className="rounded-full px-3 py-1.5 text-[12px] font-semibold"
-                style={{ background: p.surfaceVariant }}
-              >
-                {idea}
-              </span>
-            ))}
-          </div>
-        </Card>
+      <section className="mt-6">
+        <SectionHeader title="Gift ideas" palette={palette} />
+        <div className="flex flex-wrap gap-2">
+          {person.giftIdeas.map((idea) => (
+            <Chip key={idea} palette={palette}>
+              {idea}
+            </Chip>
+          ))}
+        </div>
+      </section>
 
-        <Card>
-          <Label>Notes</Label>
-          <p className="mt-2 text-[14px]">{person.notes}</p>
-        </Card>
+      {person.notes ? (
+        <section className="mt-6">
+          <SectionHeader title="Notes" palette={palette} />
+          <p className="text-[14px]">{person.notes}</p>
+        </section>
+      ) : null}
 
-        <Card>
-          <Label>Contact</Label>
-          <div className="mt-2 space-y-2 text-[14px]">
+      {person.phone ? (
+        <section className="mt-6">
+          <SectionHeader title="Contact" palette={palette} />
+          <div className="space-y-3 text-[15px]">
             <p className="flex justify-between">
-              {person.phone} <span style={{ color: p.textSecondary }}>copy</span>
+              {person.phone} <span style={{ color: palette.textSecondary }}>copy</span>
             </p>
             <p className="flex justify-between">
-              {person.email} <span style={{ color: p.textSecondary }}>copy</span>
+              {person.email} <span style={{ color: palette.textSecondary }}>copy</span>
             </p>
           </div>
-        </Card>
-      </div>
-
-      <div className="mt-5 space-y-2">
-        <PrimaryButton>Edit birthday</PrimaryButton>
-        <p className="text-center text-[13px] font-bold" style={{ color: p.error }}>
-          Delete birthday
-        </p>
-      </div>
+        </section>
+      ) : null}
     </ScreenFrame>
+  )
+}
+
+/** The date page of the form. A tap opens the day, month and year wheels. */
+function DateField({ day, title, sub, action }: { day: string; title: string; sub: string; action: string }) {
+  return (
+    <CalendarPage start="Birthday" end={action}>
+      <div className="flex items-center gap-5 px-[18px] py-5">
+        <BigDate size={62} color={day === '?' ? p.textSecondary : undefined}>
+          {day}
+        </BigDate>
+        <span>
+          <b className="block text-[20px]">{title}</b>
+          <span className="text-[14px]" style={{ color: p.textSecondary }}>
+            {sub}
+          </span>
+        </span>
+      </div>
+    </CalendarPage>
+  )
+}
+
+function FormHead({ initials, name, photoAction }: { initials: string; name?: string; photoAction: string }) {
+  return (
+    <div className="mt-4">
+      <div className="flex items-center gap-3.5">
+        <Avatar person={{ initials }} size={72} />
+        <input
+          className="min-w-0 flex-1 rounded-[10px] px-4 py-3.5 text-[16px] outline-none"
+          style={{ background: p.surface, border: `1px solid ${p.border}` }}
+          defaultValue={name}
+          placeholder="Name"
+        />
+      </div>
+      <div className="mt-2 mb-4 pl-2">
+        <TextButton>{photoAction}</TextButton>
+      </div>
+    </div>
+  )
+}
+
+function Relationship({ selected }: { selected?: string }) {
+  return (
+    <section className="mt-5">
+      <SectionHeader title="Relationship" />
+      <div className="flex flex-wrap gap-2">
+        {relationshipFilters.slice(4).map((option) => (
+          <Chip key={option} active={option === selected}>
+            {option}
+          </Chip>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+function RemindMe({ reminders }: { reminders: Person['reminders'] }) {
+  return (
+    <section className="mt-5">
+      <div className="flex items-center justify-between gap-6">
+        <span>
+          <h2 className={typography.title}>Remind me</h2>
+          <span className="text-[14px]" style={{ color: p.textSecondary }}>
+            Push notifications before the birthday, in your timezone.
+          </span>
+        </span>
+        <Toggle on />
+      </div>
+      {reminders.map((reminder) => (
+        <ReminderRow key={reminder.id} reminder={reminder} />
+      ))}
+      <div className="mt-3">
+        <TextButton>+ Add another reminder</TextButton>
+      </div>
+    </section>
   )
 }
 
 export function AddBirthdayScreen() {
   return (
-    <ScreenFrame title="Add birthday" sub="Only name + birthday are required">
-      <h1 className={typography.display}>Add birthday</h1>
-      <div className="mt-5 space-y-4">
-        <div className="flex flex-col items-center">
-          <Avatar person={{ initials: 'ST', tint: 0 }} size={84} />
-          <TextButton>Add photo</TextButton>
-        </div>
-        <div>
-          <span className="text-[12px] font-semibold" style={{ color: p.textSecondary }}>
-            Name *
-          </span>
-          <input
-            className="mt-2 w-full rounded-[14px] px-4 py-3 text-[14px] outline-none"
-            style={{ background: p.surface, border: `1px solid ${p.border}`, color: p.textPrimary }}
-            defaultValue="Sarah Tan"
-          />
-        </div>
-        <div>
-          <span className="text-[12px] font-semibold" style={{ color: p.textSecondary }}>
-            Birthday *
-          </span>
-          <div
-            className="mt-2 rounded-[14px] px-4 py-3 text-[14px]"
-            style={{ background: p.surface, border: `1px solid ${p.border}` }}
-          >
-            30 September
-          </div>
-          <p className="mt-1.5 text-[11px]" style={{ color: p.textSecondary }}>
-            29 February birthdays are celebrated on 28 February in non-leap years.
-          </p>
-        </div>
-        <div className="grid grid-cols-2 gap-4">
-          <div>
-            <span className="text-[12px] font-semibold" style={{ color: p.textSecondary }}>
-              Birth year
-            </span>
-            <div
-              className="mt-2 rounded-[14px] px-4 py-3 text-[14px]"
-              style={{ background: p.surface, border: `1px solid ${p.border}` }}
-            >
-              2000
-            </div>
-          </div>
-          <div>
-            <span className="text-[12px] font-semibold" style={{ color: p.textSecondary }}>
-              Relationship
-            </span>
-            <div
-              className="mt-2 rounded-[14px] px-4 py-3 text-[14px]"
-              style={{ background: p.surface, border: `1px solid ${p.border}` }}
-            >
-              Friend ▾
-            </div>
-          </div>
-        </div>
-        <div className="rounded-[18px] p-4" style={{ background: p.surface, border: `1px solid ${p.border}` }}>
+    <ScreenFrame title="Add birthday" sub="Only name and birthday are required">
+      <h1 className={typography.title}>Add birthday</h1>
+      <FormHead initials="◎" photoAction="Add photo" />
+      <DateField day="?" title="Select month and day" sub="Year is optional" action="Choose" />
+      <Relationship />
+      <RemindMe reminders={people[0].reminders.slice(0, 1)} />
+      <div className="mt-5">
+        <Card>
           <div className="flex items-center justify-between">
-            <span className="text-[14px] font-bold">Enable reminders</span>
-            <Toggle on />
+            <span>
+              <b className="block text-[15px]">More details</b>
+              <span className="text-[14px]" style={{ color: p.textSecondary }}>
+                Gift ideas, notes, phone and email
+              </span>
+            </span>
+            <span>⌄</span>
           </div>
-          <div className="mt-3 space-y-1 text-[13px]">
-            <p className="flex justify-between">
-              {reminderLabel(7)} <span style={{ color: p.textSecondary }}>09:00</span>
-            </p>
-            <p className="flex justify-between">
-              {reminderLabel(0)} <span style={{ color: p.textSecondary }}>09:00</span>
-            </p>
-          </div>
-        </div>
+        </Card>
+      </div>
+      <div className="mt-6 grid grid-cols-[110px_1fr] gap-2.5">
+        <SecondaryButton>Import</SecondaryButton>
         <PrimaryButton>Save birthday</PrimaryButton>
-        <p className="text-center text-[13px] font-bold" style={{ color: p.textSecondary }}>
-          Import from contacts
-        </p>
+      </div>
+    </ScreenFrame>
+  )
+}
+
+/** Opened by the date page, so scrolling the form can never change the date. */
+export function DatePickerSheet() {
+  const columns = [
+    ['Day', '22', '23', '24', '25'],
+    ['Month', 'August', 'September', 'October', 'November'],
+    ['Year', '2001', '2000', '1999', '1998'],
+  ]
+  return (
+    <ScreenFrame title="Birthday wheels" sub="Bottom sheet over the form">
+      <h2 className={typography.headline}>Birthday</h2>
+      <p className="mt-1 text-[14px]" style={{ color: p.textSecondary }}>
+        Leave the year blank if you do not know it.
+      </p>
+      <div className="mt-5 grid grid-cols-[1fr_1.5fr_1fr] gap-2.5 text-center">
+        {columns.map(([label, before, selected, ...after]) => (
+          <div key={label} className="text-[18px]" style={{ color: p.textSecondary }}>
+            <span className="text-[12px] font-medium">{label}</span>
+            <p className="py-2">{before}</p>
+            <p
+              className="py-2 font-bold"
+              style={{
+                color: p.textPrimary,
+                borderTop: `2px solid ${p.primary}`,
+                borderBottom: `2px solid ${p.primary}`,
+              }}
+            >
+              {selected}
+            </p>
+            {after.map((value) => (
+              <p key={value} className="py-2">
+                {value}
+              </p>
+            ))}
+          </div>
+        ))}
+      </div>
+      <div className="mt-8 space-y-4 text-center">
+        <PrimaryButton>Set</PrimaryButton>
+        <TextButton>Cancel</TextButton>
       </div>
     </ScreenFrame>
   )
 }
 
 export function EditBirthdayScreen() {
+  const person = people[0]
   return (
-    <ScreenFrame title="Edit birthday" sub="Same form, prefilled, delete available">
-      <h1 className={typography.display}>Edit birthday</h1>
-      <div className="mt-5 space-y-4">
-        <div className="flex flex-col items-center">
-          <Avatar person={{ initials: 'ST', tint: 0 }} size={84} />
-          <div className="flex gap-4">
-            <TextButton>Change photo</TextButton>
-            <span className="text-[13px] font-bold" style={{ color: p.error }}>
-              Remove
-            </span>
-          </div>
-        </div>
-        <div className="space-y-3 text-[14px]">
-          {[
-            ['Name', 'Sarah Tan'],
-            ['Birthday', '30 September'],
-            ['Birth year', '2000'],
-            ['Phone', '+60 12-345 6789'],
-            ['Email', 'sarah@example.com'],
-          ].map(([label, value]) => (
-            <div key={label}>
-              <span className="text-[12px] font-semibold" style={{ color: p.textSecondary }}>
-                {label}
-              </span>
-              <div
-                className="mt-2 rounded-[14px] px-4 py-3"
-                style={{ background: p.surface, border: `1px solid ${p.border}` }}
-              >
-                {value}
-              </div>
-            </div>
+    <ScreenFrame title="Edit birthday" sub="Same form, prefilled, details open">
+      <h1 className={typography.title}>Edit birthday</h1>
+      <FormHead initials={person.initials} name={person.name} photoAction="Add photo" />
+      <DateField
+        day={`${person.day}`}
+        title={person.monthName}
+        sub={`Born ${person.birthYear}`}
+        action="Change"
+      />
+      <Relationship selected={person.relationship} />
+      <RemindMe reminders={person.reminders.slice(0, 2)} />
+      <section className="mt-5">
+        <SectionHeader title="Gift ideas" />
+        <div className="flex flex-wrap gap-2">
+          {person.giftIdeas.map((idea) => (
+            <Chip key={idea}>{idea} ✕</Chip>
           ))}
         </div>
+      </section>
+      <div className="mt-6">
         <PrimaryButton>Save changes</PrimaryButton>
       </div>
     </ScreenFrame>
@@ -401,63 +449,52 @@ export function ReminderEditorScreen() {
 }
 
 export function CalendarScreen() {
-  const firstDay = new Date(2026, 8, 1)
-  const leading = (firstDay.getDay() + 6) % 7
-  const grid = Array.from({ length: 42 }, (_, index) => new Date(2026, 8, 1 - leading + index))
-  const birthdayDays = new Set([23, 30])
-
+  // 1 September 2026 is a Tuesday, in weeks that start on Monday.
+  const days = [undefined, ...Array.from({ length: 30 }, (_, index) => index + 1)]
+  const initials: Record<number, string> = { 23: 'ST', 30: 'ML' }
   return (
-    <ScreenFrame title="Calendar" sub="Month navigation, indicators, day list">
-      <div className="flex items-center justify-between">
+    <ScreenFrame title="Calendar" sub="Month page, initials on birthdays, day list">
+      <div className="mb-4 flex items-center justify-between">
         <h1 className={typography.display}>Calendar</h1>
-        <span className="rounded-full px-3 py-2 text-[14px]" style={{ background: p.surface }}>
-          ⋯
-        </span>
+        <SecondaryButton full={false}>Today</SecondaryButton>
       </div>
-      <div className="mt-6 rounded-[22px] p-4" style={{ background: p.surface, border: `1px solid ${p.border}` }}>
-        <div className="flex items-center justify-between">
-          <button className="text-[18px]">‹</button>
-          <b>September 2026</b>
-          <button className="text-[18px]">›</button>
-        </div>
-        <div className="mt-4 grid grid-cols-7 gap-y-2 text-center text-[11px] font-bold" style={{ color: p.textSecondary }}>
-          {['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].map((day) => (
-            <span key={day}>{day}</span>
+      <CalendarPage start={<>‹</>} end={<>›</>}>
+        <p className="-mt-[33px] mb-4 text-center font-bold" style={{ color: p.onPrimary }}>
+          September 2026
+        </p>
+        <div className="grid grid-cols-7 gap-y-1 px-2 pb-3 text-center">
+          {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((weekday) => (
+            <span key={weekday} className="text-[12px]" style={{ color: p.textSecondary }}>
+              {weekday}
+            </span>
           ))}
-        </div>
-        <div className="mt-3 grid grid-cols-7 gap-y-2 text-center text-[13px]">
-          {grid.map((date) => {
-            const inMonth = date.getMonth() === 8
-            const hasBirthday = inMonth && birthdayDays.has(date.getDate())
-            const isToday = inMonth && date.getDate() === 23
+          {days.map((day, index) => {
+            const isToday = day === 23
+            const birthday = day ? initials[day] : undefined
             return (
-              <span key={date.toISOString()} className="flex flex-col items-center">
-                <span
-                  className="grid h-8 w-8 place-items-center rounded-full"
-                  style={{
-                    background: isToday ? p.primary : hasBirthday ? p.softPink : 'transparent',
-                    color: isToday ? p.onPrimary : hasBirthday ? p.accentText : inMonth ? p.textPrimary : p.textSecondary,
-                    fontWeight: hasBirthday ? 700 : 400,
-                  }}
-                >
-                  {date.getDate()}
-                </span>
-                {hasBirthday ? (
-                  <span className="mt-0.5 h-1 w-1 rounded-full" style={{ background: p.accent }} />
-                ) : null}
+              <span
+                key={index}
+                className="mx-px flex h-[50px] flex-col items-center rounded-[8px] pt-2"
+                style={{
+                  background: birthday ? (isToday ? p.celebration : p.tint) : 'transparent',
+                  color: birthday && isToday ? p.onCelebration : p.textPrimary,
+                  // The outline marks the selected day.
+                  boxShadow: isToday ? `inset 0 0 0 2px ${p.primary}` : undefined,
+                }}
+              >
+                <BigDate size={20}>{day}</BigDate>
+                <span className="mt-1 text-[10px] font-bold">{birthday}</span>
               </span>
             )
           })}
         </div>
-        <div className="mt-3 text-center">
-          <TextButton>Today</TextButton>
-        </div>
-      </div>
+      </CalendarPage>
       <section className="mt-6">
-        <Label>23 September</Label>
-        <div className="mt-3">
-          <BirthdayRow person={people[0]} />
-        </div>
+        <h2 className={typography.title}>Wednesday, 23 September</h2>
+        <BirthdayRow person={people[0]} showDate={false} />
+        <p className="mt-4 text-[14px]" style={{ color: p.textSecondary }}>
+          2 birthdays in September · 1 still to come
+        </p>
       </section>
       <BottomNav active="Calendar" />
     </ScreenFrame>
@@ -521,7 +558,7 @@ export function ContactImportScreen() {
             <p className="mt-2 text-[13px]">This birthday already exists.</p>
             <div className="mt-3 flex justify-end gap-4 text-[13px] font-bold">
               <span style={{ color: p.textSecondary }}>Cancel</span>
-              <span style={{ color: p.accentText }}>Update existing</span>
+              <span style={{ color: p.primary }}>Update existing</span>
             </div>
           </Card>
         </div>
@@ -539,7 +576,7 @@ export function CountdownReferenceScreen() {
           <Card key={days}>
             <div className="flex items-center justify-between">
               <span className="text-[14px]">{reminderLabel(days)}</span>
-              <span className="text-[13px] font-bold" style={{ color: p.accentText }}>
+              <span className="text-[13px] font-bold" style={{ color: p.primary }}>
                 {countdownLabel(days)}
               </span>
             </div>

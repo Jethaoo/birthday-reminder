@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'app/app.dart';
 import 'core/notifications/push_service.dart';
 import 'core/providers.dart';
+import 'core/storage/cache_store.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -30,9 +31,17 @@ Future<void> main() async {
     debugPrint('Push notifications unavailable: $error');
   }
 
+  // Read first, so the launch sequence starts in the chosen colours instead of
+  // switching to them halfway through.
+  final cache = CacheStore();
+  final look = (mode: await cache.readThemeMode(), palette: await cache.readPalette());
+
   runApp(
     ProviderScope(
-      overrides: [pushServiceProvider.overrideWithValue(push)],
+      overrides: [
+        pushServiceProvider.overrideWithValue(push),
+        savedLookProvider.overrideWithValue(look),
+      ],
       child: const BirthdayReminderApp(),
     ),
   );
@@ -63,13 +72,12 @@ class _MisconfiguredBuildApp extends StatelessWidget {
   }
 }
 
-/// The OFL requires the licence to ship alongside the font software, so both
-/// texts are bundled and surfaced in the app's licence page.
+/// The OFL requires the licence to ship alongside the font software, so its
+/// text is bundled and surfaced in the app's licence page.
 void _registerBundledFontLicences() {
   LicenseRegistry.addLicense(() async* {
     for (final entry in const {
-      'DMSans': 'assets/fonts/OFL-DMSans.txt',
-      'Fraunces': 'assets/fonts/OFL-Fraunces.txt',
+      'Archivo': 'assets/fonts/OFL-Archivo.txt',
     }.entries) {
       final licence = await rootBundle.loadString(entry.value);
       yield LicenseEntryWithLineBreaks([entry.key], licence);

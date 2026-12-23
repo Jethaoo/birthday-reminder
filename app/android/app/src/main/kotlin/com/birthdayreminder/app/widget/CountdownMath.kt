@@ -28,9 +28,6 @@ data class BirthdayFacts(
     val day: Int,
     val birthYear: Int?,
 ) {
-    /** Stable per-person tint seed, matching `InitialsMixin.colorSeed` in Dart. */
-    val colorSeed: Int get() = name.fold(0) { sum, char -> sum + char.code }
-
     /** `ST`, matching `InitialsMixin.initials` in Dart. */
     val initials: String
         get() {

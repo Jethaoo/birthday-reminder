@@ -87,25 +87,26 @@ flutter:
 
   assets:
     # Font licences, shown in the app's open source licence page.
-    - assets/fonts/OFL-DMSans.txt
-    - assets/fonts/OFL-Fraunces.txt
+    - assets/fonts/OFL-Archivo.txt
 
   # Bundled so the app never depends on fetching fonts at runtime.
   fonts:
-    - family: DMSans
+    - family: Archivo
       fonts:
-        - asset: assets/fonts/DMSans-Regular.ttf
+        - asset: assets/fonts/Archivo-Regular.ttf
           weight: 400
-        - asset: assets/fonts/DMSans-Medium.ttf
+        - asset: assets/fonts/Archivo-Medium.ttf
           weight: 500
-        - asset: assets/fonts/DMSans-Bold.ttf
+        - asset: assets/fonts/Archivo-Bold.ttf
           weight: 700
-    - family: Fraunces
+    - family: ArchivoTitle
       fonts:
-        - asset: assets/fonts/Fraunces-SemiBold.ttf
-          weight: 600
-        - asset: assets/fonts/Fraunces-Bold.ttf
+        - asset: assets/fonts/ArchivoTitle-Bold.ttf
           weight: 700
+    - family: ArchivoNumeral
+      fonts:
+        - asset: assets/fonts/ArchivoNumeral-ExtraBold.ttf
+          weight: 800
 
   # To add assets to your application, add an assets section, like this:
   # assets:

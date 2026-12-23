@@ -75,7 +75,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
           children: [
             Text(
               'Choose a new password',
-              style: text.displaySmall?.copyWith(fontSize: 28),
+              style: text.displaySmall,
             ),
             const SizedBox(height: 8),
             if (missingToken)

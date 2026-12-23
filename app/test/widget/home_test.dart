@@ -44,7 +44,7 @@ void main() {
     setUpPrefs();
   });
 
-  testWidgets('shows today, upcoming and the monthly summary', (tester) async {
+  testWidgets('leads with a birthday today and lists who is next', (tester) async {
     await useTallSurface(tester);
     final api = FakeApi(
       home: summaryWith(
@@ -65,10 +65,58 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
 
     expect(find.text('Sarah Tan'), findsOneWidget);
-    expect(find.text('Turning 26'), findsOneWidget);
+    expect(find.text('Birthday today'), findsOneWidget);
+    expect(find.text('Turns 26'), findsOneWidget);
     expect(find.text('Alex Lim'), findsOneWidget);
-    expect(find.text('A month to celebrate'), findsOneWidget);
-    expect(find.text('SEPTEMBER'), findsOneWidget);
+    expect(find.text('12 days'), findsOneWidget);
+    expect(find.text('Jason Lee'), findsOneWidget);
+  });
+
+  testWidgets('leads with the next birthday when nobody has theirs today', (tester) async {
+    await useTallSurface(tester);
+    final api = FakeApi(
+      home: summaryWith(
+        today: const [],
+        upcoming: [
+          summary(id: 'b', name: 'Alex Lim', daysUntil: 12, turningAge: 28),
+          summary(id: 'c', name: 'Jason Lee', daysUntil: 19),
+        ],
+      ),
+    );
+
+    await tester.pumpWidget(wrapWithRouter(const HomeScreen(), api: api, auth: signedInState));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(find.text('Next birthday'), findsOneWidget);
+    expect(find.text('12 days · turns 28'), findsOneWidget);
+    // Shown on the page, so not repeated in the list under it.
+    expect(find.text('Alex Lim'), findsOneWidget);
+
+    await tester.tap(find.text('View details'));
+    await tester.pumpAndSettle();
+    expect(find.text('STUB /birthdays/:id'), findsOneWidget);
+  });
+
+  testWidgets('lists everyone who shares today', (tester) async {
+    await useTallSurface(tester);
+    final api = FakeApi(
+      home: summaryWith(
+        today: [
+          summary(id: 'a', name: 'Sarah Tan', daysUntil: 0),
+          summary(id: 'b', name: 'Alex Lim', daysUntil: 0),
+        ],
+        upcoming: const [],
+      ),
+    );
+
+    await tester.pumpWidget(wrapWithRouter(const HomeScreen(), api: api, auth: signedInState));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(find.text('Sarah Tan'), findsOneWidget);
+    expect(find.text('Alex Lim'), findsOneWidget);
+    expect(find.text('Nobody else is coming up.'), findsOneWidget);
   });
 
   testWidgets('shows the empty state when there is nothing saved', (

@@ -4,6 +4,7 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
+import '../shared/models/palette_choice.dart';
 import '../shared/models/user_settings.dart';
 import 'api/birthday_reminder_api.dart';
 import 'auth/auth_controller.dart';
@@ -86,9 +87,15 @@ final connectivityProvider = StreamProvider<bool>((ref) {
   );
 });
 
+/// The saved mode and colours, when they were read before the app started, so its
+/// first frame already has them. Null means the controllers read them themselves.
+final savedLookProvider = Provider<({AppThemeMode mode, PaletteChoice palette})?>((ref) => null);
+
 class ThemeModeController extends Notifier<AppThemeMode> {
   @override
   AppThemeMode build() {
+    final saved = ref.watch(savedLookProvider);
+    if (saved != null) return saved.mode;
     Future.microtask(_restore);
     return AppThemeMode.system;
   }
@@ -107,4 +114,34 @@ class ThemeModeController extends Notifier<AppThemeMode> {
 
 final themeModeProvider = NotifierProvider<ThemeModeController, AppThemeMode>(
   ThemeModeController.new,
+);
+
+class PaletteController extends Notifier<PaletteChoice> {
+  bool _chosen = false;
+
+  @override
+  PaletteChoice build() {
+    final saved = ref.watch(savedLookProvider);
+    if (saved != null) return saved.palette;
+    Future.microtask(_restore);
+    return PaletteChoice.fallback;
+  }
+
+  Future<void> _restore() async {
+    final saved = await ref.read(cacheStoreProvider).readPalette();
+    // A choice made while the saved one was loading is the newer of the two.
+    if (!_chosen) state = saved;
+  }
+
+  Future<void> choose(PaletteChoice choice) async {
+    _chosen = true;
+    state = choice;
+    await ref.read(cacheStoreProvider).savePalette(choice);
+    // The home screen widgets read the saved choice when they draw.
+    unawaited(ref.read(widgetSyncProvider).redraw());
+  }
+}
+
+final paletteChoiceProvider = NotifierProvider<PaletteController, PaletteChoice>(
+  PaletteController.new,
 );

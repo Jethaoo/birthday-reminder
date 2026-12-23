@@ -55,7 +55,7 @@ Use a bottom navigation bar with four main sections:
 
 Primary action:
 
-A floating "+" button or prominent "Add Birthday" button should be available from the Home and Birthdays screens.
+The "+" button sits in the middle of the bottom bar, so a birthday can be added from every tab.
 
 Navigation structure:
 
@@ -184,22 +184,12 @@ Example:
 
 # 6. Monthly Summary
 
-Provide a lightweight summary of the current month's today and upcoming birthdays.
+One line under the calendar, for the month on screen.
 
 Example:
 
 ```text
-September
-
-5 birthdays
-2 upcoming
-1 today
-```
-
-Optional:
-
-```text
-View Calendar →
+2 birthdays in September · 1 still to come
 ```
 
 ---
@@ -561,10 +551,15 @@ Default reminder
 ```text
 Appearance
 
-Theme
-○ System
-○ Light
-○ Dark
+Mode
+[ System | Light | Dark ]
+
+Colours
+○ Forest and coral
+○ Red and black
+○ Plum and apricot
+● Teal and pink
+○ Ink and lime
 ```
 
 ## About
@@ -818,7 +813,7 @@ Components should include:
 * Primary button
 * Secondary button
 * Text button
-* Floating action button
+* Calendar page
 * Text field
 * Date picker field
 * Dropdown
@@ -846,7 +841,7 @@ Use Auto Layout and reusable components/variants.
 
 Recommended design direction:
 
-**Modern + Friendly + Minimal**
+**Modern + Friendly + Minimal**, built around a tear-off calendar: the date leads every screen.
 
 Avoid making it look like a children's birthday-party application.
 
@@ -871,36 +866,32 @@ Create design tokens rather than hard-coding colors.
 Required tokens:
 
 ```text
-Primary
-Primary Container
-Secondary
 Background
 Surface
-Surface Variant
+Tint
 Text Primary
 Text Secondary
 Border
+Primary / On Primary
+Celebration / On Celebration
 Error
-Success
-Warning
 ```
+
+Celebration marks a birthday that is today.
 
 Provide both:
 
 * Light theme
 * Dark theme
 
-The exact color palette can be established by the designer, but it should have sufficient contrast for accessibility.
+The user picks one of five palettes, listed in `src/theme.ts`. Text reaches a 4.5:1 contrast ratio in all of them.
 
 ---
 
 # 24. Typography
 
-Use a modern Android-friendly font.
-
-Recommended:
-
-**Inter** or **Roboto**
+Use **Archivo**: normal width for text, a narrower cut for titles and a condensed one for the large dates. Home
+screen widgets use the phone's own font.
 
 Typography hierarchy:
 

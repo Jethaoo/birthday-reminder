@@ -96,14 +96,13 @@ void main() {
       expect(request['reminders'], hasLength(1));
     });
 
-    test('derives initials and a stable colour seed', () {
+    test('derives initials', () {
       final birthday = Birthday.fromJson(birthdayJson());
       expect(birthday.initials, 'ST');
       expect(
         Birthday.fromJson(birthdayJson(overrides: {'name': 'Cher'})).initials,
         'C',
       );
-      expect(birthday.colorSeed, Birthday.fromJson(birthdayJson()).colorSeed);
     });
 
     test('converts to a summary for list widgets', () {

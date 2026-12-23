@@ -111,13 +111,13 @@ class _WidgetOption extends StatelessWidget {
                   if (isInstalled)
                     Row(
                       children: [
-                        Icon(Icons.check_circle, size: 14, color: palette.accentText),
+                        Icon(Icons.check_circle, size: 14, color: palette.primary),
                         const SizedBox(width: 4),
                         Flexible(
                           child: Text(
                             'On your home screen',
                             style: text.bodySmall?.copyWith(
-                              color: palette.accentText,
+                              color: palette.primary,
                               fontWeight: FontWeight.w700,
                             ),
                           ),

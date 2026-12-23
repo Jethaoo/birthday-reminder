@@ -24,7 +24,7 @@ void main() {
 
     expect(find.text('Alex Lim'), findsOneWidget);
     expect(find.text('Likes travelling'), findsOneWidget);
-    expect(find.widgetWithText(OutlinedButton, 'Edit birthday'), findsOneWidget);
+    expect(find.byTooltip('Edit birthday'), findsOneWidget);
   });
 
   testWidgets('back goes to the birthday list instead of closing the app', (tester) async {
@@ -50,7 +50,7 @@ void main() {
     expect(find.text('STUB /birthdays'), findsOneWidget);
   });
 
-  testWidgets('says Tomorrow rather than Tomorrow left, with the actions pinned', (tester) async {
+  testWidgets('says Tomorrow, with the actions in reach', (tester) async {
     await tester.binding.setSurfaceSize(const Size(430, 800));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     final api = FakeApi(birthdays: [sampleBirthday(id: 'birthday-1', daysUntil: 1)]);
@@ -65,11 +65,8 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
 
-    // Regression: the pill built its sentence by hand, so a birthday tomorrow
-    // read "Tomorrow left" (and a past one "3 days ago left").
-    expect(find.text('🎂 Tomorrow'), findsOneWidget);
-    expect(find.textContaining('Tomorrow left'), findsNothing);
-    expect(find.widgetWithText(OutlinedButton, 'Edit birthday').hitTestable(), findsOneWidget);
-    expect(find.widgetWithText(TextButton, 'Delete').hitTestable(), findsOneWidget);
+    expect(find.text('Tomorrow'), findsOneWidget);
+    expect(find.byTooltip('Edit birthday').hitTestable(), findsOneWidget);
+    expect(find.byTooltip('Delete birthday').hitTestable(), findsOneWidget);
   });
 }

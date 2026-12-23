@@ -41,9 +41,11 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
 
     expect(find.text('Calendar'), findsOneWidget);
-    expect(find.text('Mo'), findsOneWidget);
+    expect(find.text('Mon'), findsOneWidget);
     // Today is selected by default, so its birthdays are listed underneath.
     expect(find.text('Sarah Tan'), findsOneWidget);
+    expect(find.textContaining('1 birthday in'), findsOneWidget);
+    expect(find.textContaining('0 still to come'), findsOneWidget);
     expect(api.calls['calendar'], 1);
   });
 
