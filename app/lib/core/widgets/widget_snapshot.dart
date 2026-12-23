@@ -55,25 +55,27 @@ class WidgetSnapshot {
 
   static const version = 1;
 
-  /// How many people the widget keeps. Home returns at most 5 upcoming, and the
-  /// nearest few are all any of the three layouts draw.
-  static const maxBirthdays = 6;
+  /// How many people the widget keeps. The layouts draw at most three, but the
+  /// rest take over as birthdays pass while the app stays closed.
+  static const maxBirthdays = 30;
 
   final List<WidgetBirthday> birthdays;
   final DateTime syncedAt;
   final String timezone;
 
   /// The widget's copy of Home: today's birthdays plus what is coming up,
-  /// nearest first and deduplicated.
+  /// nearest first and deduplicated. Home lists only the next few, so [others]
+  /// carries the people after them.
   factory WidgetSnapshot.fromHome(
     HomeSummary summary, {
+    List<BirthdaySummary> others = const [],
     required String timezone,
     required DateTime syncedAt,
     int limit = maxBirthdays,
   }) {
     final seen = <String>{};
     final people = <BirthdaySummary>[];
-    for (final birthday in [...summary.today, ...summary.upcoming]) {
+    for (final birthday in [...summary.today, ...summary.upcoming, ...others]) {
       if (seen.add(birthday.id)) people.add(birthday);
     }
     people.sort((a, b) => a.daysUntil.compareTo(b.daysUntil));

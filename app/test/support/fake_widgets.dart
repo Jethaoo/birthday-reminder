@@ -15,6 +15,10 @@ class FakeWidgetBridge implements WidgetBridge {
 
   Uri? launchUri;
 
+  bool canAdd = true;
+  final List<HomeWidgetKind> addRequests = [];
+  final Set<HomeWidgetKind> installedKinds = {};
+
   final _clicks = StreamController<Uri?>.broadcast();
 
   /// Simulates a tap on a widget while the app is running.
@@ -46,6 +50,15 @@ class FakeWidgetBridge implements WidgetBridge {
 
   @override
   Future<void> cancelRefreshes() async => cancels++;
+
+  @override
+  Future<bool> canRequestAdd() async => canAdd;
+
+  @override
+  Future<void> requestAdd(HomeWidgetKind kind) async => addRequests.add(kind);
+
+  @override
+  Future<Set<HomeWidgetKind>> installed() async => {...installedKinds};
 
   @override
   Stream<Uri?> get clicks => _clicks.stream;

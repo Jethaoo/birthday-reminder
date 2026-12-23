@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/providers.dart';
 import '../core/widgets/widget_bridge.dart';
-import '../features/home/home_providers.dart';
 import 'router.dart';
 
 /// Routes home screen widget taps into the app and keeps the widgets armed.
@@ -50,19 +49,15 @@ class _WidgetCoordinatorState extends ConsumerState<WidgetCoordinator>
   }
 
   /// Resuming is the cheapest moment to re-arm the midnight refreshes, which a
-  /// force-stop or a battery optimisation sweep can throw away. It republishes
-  /// the data the app already holds, so it costs no request.
+  /// force-stop or a battery optimisation sweep can throw away. New facts arrive
+  /// separately, when Home refreshes.
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state != AppLifecycleState.resumed) return;
 
-    final auth = ref.read(authControllerProvider);
-    final summary = ref.read(homeProvider).valueOrNull;
-    if (!auth.isSignedIn || summary == null) return;
+    if (!ref.read(authControllerProvider).isSignedIn) return;
 
-    unawaited(
-      ref.read(widgetSyncProvider).publish(summary, timezone: auth.user?.timezone ?? ''),
-    );
+    unawaited(ref.read(widgetSyncProvider).rearm());
   }
 
   void _open(Uri? uri) {

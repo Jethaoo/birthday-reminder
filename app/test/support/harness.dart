@@ -1,6 +1,7 @@
 import 'package:birthday_reminder/app/theme.dart';
 import 'package:birthday_reminder/core/auth/auth_controller.dart';
 import 'package:birthday_reminder/core/providers.dart';
+import 'package:birthday_reminder/core/widgets/widget_bridge.dart';
 import 'package:birthday_reminder/shared/models/app_user.dart';
 import 'package:birthday_reminder/shared/models/birthday.dart';
 import 'package:birthday_reminder/core/auth/session_store.dart';
@@ -162,6 +163,7 @@ Widget wrapWithRouter(
   String initialLocation = '/',
   PhotoEditor? photoEditor,
   PhotoPipeline? photoPipeline,
+  WidgetBridge? widgetBridge,
 }) {
   final router = GoRouter(
     initialLocation: initialLocation,
@@ -184,6 +186,7 @@ Widget wrapWithRouter(
         '/settings/account',
         '/settings/notifications',
         '/settings/appearance',
+        '/settings/widgets',
         '/settings/about',
       ])
         GoRoute(
@@ -204,6 +207,8 @@ Widget wrapWithRouter(
               ? FakeAuthController(auth.user ?? testUser)
               : FakeSignedOutAuthController();
         }),
+      if (widgetBridge != null)
+        widgetBridgeProvider.overrideWithValue(widgetBridge),
       if (photoEditor != null)
         photoEditorProvider.overrideWithValue(photoEditor),
       if (photoPipeline != null)

@@ -11,8 +11,10 @@ without opening the app.
 
 Each layout is a separate entry in the launcher's widget picker, so the user chooses by picking a
 widget. The sizes above are the defaults and every widget can be resized: a short one drops the
-heading and the date, and a narrow 4×2 keeps only its block. There is no configuration screen and no
-in-app setting. In **Next 3 birthdays** a tap on a person opens their details; any other tap opens
+heading and the date, and a narrow 4×2 keeps only its block. There is no configuration screen.
+**Settings → Home screen widgets** shows each one and can ask Android to place it; the row is hidden
+when the launcher does not support that. Android never reports whether the user accepted, so the page
+checks which widgets are placed each time the app resumes. In **Next 3 birthdays** a tap on a person opens their details; any other tap opens
 Home.
 
 ## Where the data comes from
@@ -30,10 +32,10 @@ network call, token or background job is involved. The widget process never hold
 never talks to the API.
 
 The tradeoff is latency for data changes. A birthday added on another device appears once this app
-next loads Home, because that is when a fresh snapshot is written. The snapshot holds up to six
-entries: today's birthdays plus Home's five upcoming birthdays, nearest first. A phone that is not
-opened for weeks still shows correct counts for those people. A birthday that passes in the meantime
-counts down to next year, and anyone beyond the six appears once the app is opened again.
+next loads Home, because that is when a fresh snapshot is written. The snapshot holds the 30 nearest
+birthdays: Home itself lists only the next five, so the app also asks the birthday list for the ones
+after them. If that second request fails, the widgets get what Home has. A phone that is not opened
+for weeks still shows correct counts, and the next person takes over as each birthday passes.
 
 ## Snapshot contract
 
@@ -87,7 +89,8 @@ are always English, like the rest of the app, even when the phone uses another l
 
 Bold text names a heavier system font (`sans-serif-black`, `sans-serif-medium`) instead of setting
 Glance's `fontWeight`, because Xiaomi phones ignore that weight. The picker previews in
-`res/drawable-nodpi/` are plain images with sample people, so redraw them when the design changes.
+`res/drawable-nodpi/` are plain images with sample people, and the in-app previews are drawn in
+`home_widget_preview.dart`, so update both when the design changes.
 
 The widgets mirror the app's palette (`app/lib/app/theme.dart`) and follow the Appearance setting
 when it is pinned to light or dark; otherwise they follow the phone. Text is deliberately drawn in

@@ -9,15 +9,20 @@ import 'widget_snapshot.dart';
 /// The URI scheme the widgets use to send the user back into the app.
 const widgetUriScheme = 'birthdayreminder';
 
-/// The three receivers the app keeps refreshed, addressed by their fully
-/// qualified class name.
-const _widgetClassNames = <String>[
-  'NextBirthdayWidgetReceiver',
-  'NextBirthdaysWidgetReceiver',
-  'TodayAndNextWidgetReceiver',
-];
+/// The three widgets the app offers, each tied to the Android receiver that
+/// draws it.
+enum HomeWidgetKind {
+  nextBirthday('NextBirthdayWidgetReceiver'),
+  nextBirthdays('NextBirthdaysWidgetReceiver'),
+  todayAndNext('TodayAndNextWidgetReceiver');
 
-const _widgetPackage = 'com.birthdayreminder.app.widget';
+  const HomeWidgetKind(this._receiver);
+
+  final String _receiver;
+
+  /// The fully qualified class name the plugin addresses the widget by.
+  String get className => 'com.birthdayreminder.app.widget.$_receiver';
+}
 
 /// Maps the URI behind a widget tap onto an app route, or null when the tap
 /// came from something else.
@@ -61,6 +66,16 @@ abstract class WidgetBridge {
 
   Future<void> cancelRefreshes();
 
+  /// Whether the launcher lets an app offer to place a widget.
+  Future<bool> canRequestAdd();
+
+  /// Opens Android's own "add to home screen" dialog for [kind]. The user can
+  /// still decline, and nothing reports back which they chose.
+  Future<void> requestAdd(HomeWidgetKind kind);
+
+  /// The widgets on the home screen right now.
+  Future<Set<HomeWidgetKind>> installed();
+
   /// Taps that arrive while the app is running.
   Stream<Uri?> get clicks;
 
@@ -89,9 +104,9 @@ class HomeWidgetBridge implements WidgetBridge {
 
   @override
   Future<void> updateAll() async {
-    for (final name in _widgetClassNames) {
+    for (final kind in HomeWidgetKind.values) {
       await _guard(
-        () => HomeWidget.updateWidget(qualifiedAndroidName: '$_widgetPackage.$name'),
+        () => HomeWidget.updateWidget(qualifiedAndroidName: kind.className),
       );
     }
   }
@@ -103,11 +118,11 @@ class HomeWidgetBridge implements WidgetBridge {
   Future<void> scheduleRefreshes(DateTime from) async {
     final times = midnightRefreshes(from);
 
-    for (final name in _widgetClassNames) {
+    for (final kind in HomeWidgetKind.values) {
       await _guard(
         () => HomeWidget.scheduleWidgetUpdates(
           times,
-          qualifiedAndroidName: '$_widgetPackage.$name',
+          qualifiedAndroidName: kind.className,
         ),
       );
     }
@@ -115,13 +130,35 @@ class HomeWidgetBridge implements WidgetBridge {
 
   @override
   Future<void> cancelRefreshes() async {
-    for (final name in _widgetClassNames) {
+    for (final kind in HomeWidgetKind.values) {
       await _guard(
         () => HomeWidget.cancelScheduledWidgetUpdates(
-          qualifiedAndroidName: '$_widgetPackage.$name',
+          qualifiedAndroidName: kind.className,
         ),
       );
     }
+  }
+
+  @override
+  Future<bool> canRequestAdd() async =>
+      await _guard(() => HomeWidget.isRequestPinWidgetSupported()) ?? false;
+
+  @override
+  Future<void> requestAdd(HomeWidgetKind kind) async {
+    await _guard(() => HomeWidget.requestPinWidget(qualifiedAndroidName: kind.className));
+  }
+
+  @override
+  Future<Set<HomeWidgetKind>> installed() async {
+    final widgets = await _guard(() => HomeWidget.getInstalledWidgets()) ?? const [];
+    return {
+      for (final kind in HomeWidgetKind.values)
+        // Android shortens the name to `.widget.NextBirthdayWidgetReceiver`.
+        if (widgets.any(
+          (widget) => widget.androidClassName?.endsWith('.${kind._receiver}') ?? false,
+        ))
+          kind,
+    };
   }
 
   @override

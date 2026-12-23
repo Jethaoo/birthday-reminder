@@ -79,7 +79,7 @@ void main() {
       final snapshot = WidgetSnapshot.fromHome(
         home(
           upcoming: [
-            for (var index = 0; index < 9; index++)
+            for (var index = 0; index < WidgetSnapshot.maxBirthdays + 5; index++)
               summary(id: 'id-$index', name: 'Person $index', daysUntil: index + 1),
           ],
         ),

@@ -52,6 +52,16 @@ final widgetSyncProvider = Provider<WidgetSync>(
   (ref) => WidgetSync(ref.watch(widgetBridgeProvider)),
 );
 
+/// Whether this phone lets the app offer to place a widget.
+final canAddWidgetsProvider = FutureProvider<bool>(
+  (ref) => ref.watch(widgetBridgeProvider).canRequestAdd(),
+);
+
+/// The widgets on the home screen, read again each time a screen asks.
+final installedWidgetsProvider = FutureProvider.autoDispose<Set<HomeWidgetKind>>(
+  (ref) => ref.watch(widgetBridgeProvider).installed(),
+);
+
 /// The device's IANA timezone, resolved through the platform channel.
 /// Overridden in tests so no plugin is required.
 final deviceTimezoneProvider = FutureProvider<String>(
