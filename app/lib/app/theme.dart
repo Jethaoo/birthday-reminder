@@ -188,10 +188,10 @@ class AppTheme {
       ),
       chipTheme: ChipThemeData(
         backgroundColor: palette.surface,
-        selectedColor: palette.primary,
+        selectedColor: palette.textPrimary,
         side: BorderSide(color: palette.border),
-        labelStyle: textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w700),
-        shape: const StadiumBorder(),
+        labelStyle: textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w500),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
       ),
       segmentedButtonTheme: SegmentedButtonThemeData(
         style: SegmentedButton.styleFrom(
@@ -207,18 +207,19 @@ class AppTheme {
           ),
         ),
       ),
-      floatingActionButtonTheme: FloatingActionButtonThemeData(
-        backgroundColor: palette.primary,
-        foregroundColor: palette.onPrimary,
-        elevation: 6,
-        shape: const CircleBorder(),
-      ),
-      navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: palette.surface,
-        indicatorColor: palette.tint,
-        elevation: 0,
-        height: 68,
-        labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+      switchTheme: SwitchThemeData(
+        trackColor: WidgetStateProperty.resolveWith(
+          (states) =>
+              states.contains(WidgetState.selected) ? palette.primary : palette.background,
+        ),
+        thumbColor: WidgetStateProperty.resolveWith(
+          (states) =>
+              states.contains(WidgetState.selected) ? palette.onPrimary : palette.textSecondary,
+        ),
+        trackOutlineColor: WidgetStateProperty.resolveWith(
+          (states) =>
+              states.contains(WidgetState.selected) ? palette.primary : palette.textSecondary,
+        ),
       ),
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: palette.background,

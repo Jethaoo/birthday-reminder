@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
@@ -8,7 +6,7 @@ import '../../app/theme.dart';
 import '../../shared/widgets/dialogs.dart';
 import '../../shared/widgets/offline_banner.dart';
 
-/// Bottom-navigation shell with the glass pill bar from the design.
+/// Bottom-navigation shell: four tabs around the Add button.
 class AppShell extends StatefulWidget {
   const AppShell({super.key, required this.navigationShell});
 
@@ -99,11 +97,6 @@ class _AppShellState extends State<AppShell> {
 
   @override
   Widget build(BuildContext context) {
-    final palette = paletteOf(context);
-    final navigationShell = widget.navigationShell;
-    final showAddButton =
-        navigationShell.currentIndex == 0 || navigationShell.currentIndex == 1;
-
     return BackButtonListener(
       onBackButtonPressed: _handleBack,
       child: Scaffold(
@@ -112,56 +105,105 @@ class _AppShellState extends State<AppShell> {
             // The banner sits above the screen content, so it owns the top inset;
             // the screens below then no longer need to pad for the status bar.
             const SafeArea(bottom: false, child: OfflineBanner()),
-            Expanded(child: navigationShell),
+            Expanded(child: widget.navigationShell),
           ],
         ),
-        floatingActionButton: showAddButton
-            ? FloatingActionButton(
-                onPressed: () => context.push('/birthdays/new'),
-                tooltip: 'Add birthday',
-                child: const Icon(Icons.add, size: 28),
-              )
-            : null,
-        floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-        bottomNavigationBar: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(28),
-            child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-              child: Container(
-                decoration: BoxDecoration(
-                  color: palette.surface.withValues(alpha: 0.86),
-                  borderRadius: BorderRadius.circular(28),
-                  border: Border.all(color: palette.border),
+        bottomNavigationBar: _TabBar(
+          currentIndex: widget.navigationShell.currentIndex,
+          onSelected: _goBranch,
+          onAdd: () => context.push('/birthdays/new'),
+        ),
+      ),
+    );
+  }
+}
+
+class _TabBar extends StatelessWidget {
+  const _TabBar({required this.currentIndex, required this.onSelected, required this.onAdd});
+
+  final int currentIndex;
+  final ValueChanged<int> onSelected;
+  final VoidCallback onAdd;
+
+  static const _tabs = [
+    (icon: Icons.home_outlined, selectedIcon: Icons.home_rounded, label: 'Home'),
+    (icon: Icons.celebration_outlined, selectedIcon: Icons.celebration_rounded, label: 'Birthdays'),
+    (
+      icon: Icons.calendar_month_outlined,
+      selectedIcon: Icons.calendar_month_rounded,
+      label: 'Calendar',
+    ),
+    (icon: Icons.settings_outlined, selectedIcon: Icons.settings_rounded, label: 'Settings'),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = paletteOf(context);
+
+    Widget tab(int index) {
+      final selected = index == currentIndex;
+      final color = selected ? palette.primary : palette.textSecondary;
+      return Expanded(
+        child: Semantics(
+          button: true,
+          selected: selected,
+          child: InkResponse(
+            onTap: () => onSelected(index),
+            radius: 44,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(selected ? _tabs[index].selectedIcon : _tabs[index].icon, color: color),
+                const SizedBox(height: 3),
+                Text(
+                  _tabs[index].label,
+                  maxLines: 1,
+                  style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                        color: color,
+                        fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                      ),
                 ),
-                child: NavigationBar(
-                  backgroundColor: Colors.transparent,
-                  selectedIndex: navigationShell.currentIndex,
-                  onDestinationSelected: _goBranch,
-                  destinations: const [
-                    NavigationDestination(
-                      icon: Icon(Icons.home_outlined),
-                      selectedIcon: Icon(Icons.home_rounded),
-                      label: 'Home',
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Material(
+      color: palette.surface,
+      child: DecoratedBox(
+        decoration: BoxDecoration(border: Border(top: BorderSide(color: palette.border))),
+        child: SafeArea(
+          top: false,
+          child: SizedBox(
+            height: 70,
+            child: MediaQuery.withClampedTextScaling(
+              maxScaleFactor: 1.2,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  tab(0),
+                  tab(1),
+                  SizedBox(
+                    width: 66,
+                    child: Center(
+                      child: IconButton.filled(
+                        onPressed: onAdd,
+                        tooltip: 'Add birthday',
+                        icon: const Icon(Icons.add, size: 28),
+                        style: IconButton.styleFrom(
+                          backgroundColor: palette.primary,
+                          foregroundColor: palette.onPrimary,
+                          fixedSize: const Size.square(50),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        ),
+                      ),
                     ),
-                    NavigationDestination(
-                      icon: Icon(Icons.celebration_outlined),
-                      selectedIcon: Icon(Icons.celebration_rounded),
-                      label: 'Birthdays',
-                    ),
-                    NavigationDestination(
-                      icon: Icon(Icons.calendar_month_outlined),
-                      selectedIcon: Icon(Icons.calendar_month_rounded),
-                      label: 'Calendar',
-                    ),
-                    NavigationDestination(
-                      icon: Icon(Icons.settings_outlined),
-                      selectedIcon: Icon(Icons.settings_rounded),
-                      label: 'Settings',
-                    ),
-                  ],
-                ),
+                  ),
+                  tab(2),
+                  tab(3),
+                ],
               ),
             ),
           ),

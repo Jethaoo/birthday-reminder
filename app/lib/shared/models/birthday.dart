@@ -10,9 +10,6 @@ mixin InitialsMixin {
     if (parts.length == 1) return parts.first.substring(0, 1).toUpperCase();
     return (parts.first.substring(0, 1) + parts.last.substring(0, 1)).toUpperCase();
   }
-
-  /// Stable per-person tint so avatars stay recognisable across screens.
-  int get colorSeed => name.codeUnits.fold<int>(0, (sum, unit) => sum + unit);
 }
 
 /// Lets list screens reuse the summary widget for full records.

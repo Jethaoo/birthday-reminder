@@ -24,7 +24,15 @@ String longDate(DateTime date) => '${date.day} ${monthName(date.month)}';
 String shortDate(DateTime date) => '${date.day} ${monthName(date.month).substring(0, 3)}';
 
 /// `Tuesday, 23 September`
-String weekdayDate(DateTime date) => '${DateFormat('EEEE').format(date)}, ${longDate(date)}';
+String weekdayDate(DateTime date) => '${weekdayName(date)}, ${longDate(date)}';
+
+const _weekdays = <String>['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+/// `Tue`
+String shortWeekday(DateTime date) => _weekdays[date.weekday - 1];
+
+/// `Tuesday`
+String weekdayName(DateTime date) => DateFormat('EEEE').format(date);
 
 /// `2026-09-30`, matching the API date format.
 String isoDate(DateTime date) =>
@@ -37,18 +45,6 @@ String countdownLabel(int daysUntil) {
   if (daysUntil == 0) return 'Today';
   if (daysUntil == 1) return 'Tomorrow';
   if (daysUntil > 1) return '$daysUntil days';
-  return '${daysUntil.abs()} days ago';
-}
-
-/// [countdownLabel] as a sentence for the detail screen's status pill: `Today`,
-/// `Tomorrow`, `7 days left`, `3 days ago`.
-///
-/// Kept apart from [countdownLabel] so the list tile's bare "Tomorrow" and the
-/// pill's sentence can never drift back out of step.
-String countdownSentence(int daysUntil) {
-  if (daysUntil == 0) return 'Today';
-  if (daysUntil == 1) return 'Tomorrow';
-  if (daysUntil > 1) return '$daysUntil days left';
   return '${daysUntil.abs()} days ago';
 }
 
@@ -67,12 +63,18 @@ String formatReminderTime(String hhmm) {
 String toReminderTimeValue(int hour, int minute) =>
     '${hour.toString().padLeft(2, '0')}:${minute.toString().padLeft(2, '0')}';
 
-/// 42 cells covering the given month, starting on Monday.
-List<DateTime> buildCalendarGrid(int year, int month) {
-  final firstOfMonth = DateTime(year, month, 1);
-  final leadingDays = firstOfMonth.weekday - DateTime.monday;
-  final start = firstOfMonth.subtract(Duration(days: leadingDays));
-  return List.generate(42, (index) => DateTime(start.year, start.month, start.day + index));
+/// The days of a month in weeks starting on Monday, with null where the first
+/// and last weeks reach into another month.
+List<List<DateTime?>> monthWeeks(int year, int month) {
+  final leading = DateTime(year, month).weekday - DateTime.monday;
+  final days = DateTime(year, month + 1, 0).day;
+  return [
+    for (var start = -leading; start < days; start += 7)
+      [
+        for (var day = start + 1; day <= start + 7; day += 1)
+          day < 1 || day > days ? null : DateTime(year, month, day),
+      ],
+  ];
 }
 
 bool isSameDay(DateTime a, DateTime b) =>

@@ -37,6 +37,11 @@ Each entry names the part of the monorepo it affects: **backend**, **app** or **
 
 ### Changed
 
+- **app:** Home, Birthdays, birthday details and Calendar are redesigned around a tear-off calendar. Home
+  leads with today's birthday, or the next one, and shows the coming week. Birthdays are grouped by month.
+  The monthly summary moved from Home to Calendar.
+- **app:** The bottom bar is attached to the edge and holds the Add button, so a birthday can be added from
+  every tab. Edit and Delete moved to the top of the birthday page.
 - **app:** New typefaces (Archivo) and squarer corners, the first step of a redesign. Small grey and
   coloured text now meets a 4.5:1 contrast ratio in every palette.
 - **app:** The home screen widgets have a bolder design: a solid block with a large day count that turns

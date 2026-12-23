@@ -163,30 +163,3 @@ class SectionHeader extends StatelessWidget {
     );
   }
 }
-
-class StatusPill extends StatelessWidget {
-  const StatusPill({super.key, required this.label, this.background, this.foreground});
-
-  final String label;
-  final Color? background;
-  final Color? foreground;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = paletteOf(context);
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-      decoration: BoxDecoration(
-        color: background ?? palette.tint,
-        borderRadius: BorderRadius.circular(999),
-      ),
-      child: Text(
-        label,
-        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              color: foreground ?? palette.primary,
-              letterSpacing: 0.8,
-            ),
-      ),
-    );
-  }
-}

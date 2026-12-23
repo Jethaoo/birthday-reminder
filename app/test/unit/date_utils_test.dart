@@ -9,13 +9,6 @@ void main() {
       expect(countdownLabel(7), '7 days');
       expect(countdownLabel(-3), '3 days ago');
     });
-
-    test('phrases the detail pill as a sentence', () {
-      expect(countdownSentence(0), 'Today');
-      expect(countdownSentence(1), 'Tomorrow');
-      expect(countdownSentence(7), '7 days left');
-      expect(countdownSentence(-3), '3 days ago');
-    });
   });
 
   group('date formatting', () {
@@ -40,18 +33,20 @@ void main() {
     });
   });
 
-  group('calendar grid', () {
-    test('always returns six Monday-first weeks', () {
-      final grid = buildCalendarGrid(2026, 9);
-      expect(grid, hasLength(42));
-      expect(grid.first.weekday, DateTime.monday);
-      expect(grid.first, DateTime(2026, 8, 31));
-      expect(grid.last, DateTime(2026, 10, 11));
+  group('month weeks', () {
+    test('start on Monday and leave out the neighbouring months', () {
+      final weeks = monthWeeks(2026, 9);
+      expect(weeks, hasLength(5));
+      expect(weeks.every((week) => week.length == 7), isTrue);
+      expect(weeks.first, [null, for (var day = 1; day <= 6; day += 1) DateTime(2026, 9, day)]);
+      expect(weeks.last[2], DateTime(2026, 9, 30));
+      expect(weeks.last[3], isNull);
     });
 
-    test('matches weekdays for a month starting on Monday', () {
-      final grid = buildCalendarGrid(2026, 6);
-      expect(grid.first, DateTime(2026, 6, 1));
+    test('take only the weeks the month needs', () {
+      // 1 February 2027 is a Monday, and the month has exactly four weeks.
+      expect(monthWeeks(2027, 2), hasLength(4));
+      expect(monthWeeks(2026, 8), hasLength(6));
     });
   });
 

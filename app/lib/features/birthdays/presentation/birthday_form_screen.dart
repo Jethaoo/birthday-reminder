@@ -427,7 +427,6 @@ class _BirthdayFormState extends ConsumerState<_BirthdayForm> {
                                 .trim()
                                 .substring(0, 1)
                                 .toUpperCase(),
-                      colorSeed: _nameController.text.length,
                       size: 84,
                       photoUrl: _photoUrl,
                     ),

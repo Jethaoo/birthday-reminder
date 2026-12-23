@@ -6,8 +6,9 @@ import 'package:go_router/go_router.dart';
 
 import '../../../app/theme.dart';
 import '../../../core/api/api_exception.dart';
+import '../../../core/utils/date_utils.dart';
 import '../../../shared/models/birthday.dart';
-import '../../../shared/widgets/birthday_tile.dart';
+import '../../../shared/widgets/birthday_row.dart';
 import '../../../shared/widgets/states.dart';
 import '../birthday_providers.dart';
 
@@ -80,9 +81,9 @@ class _BirthdaysScreenState extends ConsumerState<BirthdaysScreen> {
           Padding(
             padding: const EdgeInsets.fromLTRB(AppSpacing.screenPadding, 12, AppSpacing.screenPadding, 0),
             child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text('Birthdays', style: text.displaySmall),
+                Expanded(child: Text('Birthdays', style: text.displaySmall)),
+                const SizedBox(width: 8),
                 PopupMenuButton<String>(
                   tooltip: 'Sort birthdays',
                   initialValue: current?.sort ?? 'upcoming',
@@ -91,20 +92,15 @@ class _BirthdaysScreenState extends ConsumerState<BirthdaysScreen> {
                     for (final sort in _sorts)
                       PopupMenuItem(value: sort.value, child: Text(sort.label)),
                   ],
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                    decoration: BoxDecoration(
-                      color: palette.surface,
-                      borderRadius: BorderRadius.circular(999),
-                      border: Border.all(color: palette.border),
-                    ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 14),
                     child: Row(
                       children: [
-                        const Icon(Icons.sort_rounded, size: 16),
+                        const Icon(Icons.sort_rounded, size: 18),
                         const SizedBox(width: 6),
                         Text(
                           _sorts.firstWhere((sort) => sort.value == (current?.sort ?? 'upcoming')).label,
-                          style: text.bodySmall?.copyWith(fontWeight: FontWeight.w700),
+                          style: text.labelLarge,
                         ),
                       ],
                     ),
@@ -114,7 +110,7 @@ class _BirthdaysScreenState extends ConsumerState<BirthdaysScreen> {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(AppSpacing.screenPadding, 16, AppSpacing.screenPadding, 0),
+            padding: const EdgeInsets.fromLTRB(AppSpacing.screenPadding, 8, AppSpacing.screenPadding, 0),
             child: TextField(
               controller: _searchController,
               onChanged: _onSearchChanged,
@@ -122,19 +118,6 @@ class _BirthdaysScreenState extends ConsumerState<BirthdaysScreen> {
               decoration: InputDecoration(
                 hintText: 'Search birthdays...',
                 prefixIcon: const Icon(Icons.search_rounded),
-                fillColor: palette.tint,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(16),
-                  borderSide: BorderSide.none,
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(16),
-                  borderSide: BorderSide.none,
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(16),
-                  borderSide: BorderSide(color: palette.primary),
-                ),
               ),
             ),
           ),
@@ -154,15 +137,13 @@ class _BirthdaysScreenState extends ConsumerState<BirthdaysScreen> {
                   onSelected: (_) => ref.read(birthdayListProvider.notifier).setFilter(filter.value),
                   label: Text(
                     filter.label,
-                    style: text.bodySmall?.copyWith(
-                      color: selected ? palette.onPrimary : palette.textSecondary,
-                      fontWeight: FontWeight.w700,
+                    style: text.bodyMedium?.copyWith(
+                      color: selected ? palette.background : palette.textPrimary,
+                      fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                     ),
                   ),
                   showCheckmark: false,
-                  backgroundColor: palette.surface,
-                  selectedColor: palette.primary,
-                  side: BorderSide(color: selected ? palette.primary : palette.border),
+                  side: BorderSide(color: selected ? palette.textPrimary : palette.border),
                 );
               },
             ),
@@ -212,20 +193,20 @@ class _BirthdaysScreenState extends ConsumerState<BirthdaysScreen> {
                   );
                 }
 
+                final rows = _rows(list);
                 return RefreshIndicator(
                   onRefresh: () => ref.read(birthdayListProvider.notifier).refresh(),
-                  child: ListView.separated(
+                  child: ListView.builder(
                     controller: _scrollController,
                     padding: const EdgeInsets.fromLTRB(
                       AppSpacing.screenPadding,
-                      8,
+                      0,
                       AppSpacing.screenPadding,
-                      140,
+                      16,
                     ),
-                    itemCount: list.items.length + 1,
-                    separatorBuilder: (_, _) => const SizedBox(height: 8),
+                    itemCount: rows.length + 1,
                     itemBuilder: (context, index) {
-                      if (index == list.items.length) {
+                      if (index == rows.length) {
                         return Padding(
                           padding: const EdgeInsets.symmetric(vertical: 16),
                           child: Center(
@@ -238,24 +219,115 @@ class _BirthdaysScreenState extends ConsumerState<BirthdaysScreen> {
                                 : Text(
                                     list.hasMore
                                         ? 'Scroll for more'
-                                        : '${list.total} birthday${list.total == 1 ? '' : 's'}',
+                                        : '${list.total} in total',
                                     style: text.bodySmall,
                                   ),
                           ),
                         );
                       }
 
-                      final birthday = list.items[index];
-                      return BirthdayTile(
-                        birthday: birthday.toSummary(),
-                        onTap: () => context.push('/birthdays/${birthday.id}'),
-                      );
+                      return switch (rows[index]) {
+                        _MonthRow(:final title, :final count) => _MonthHeading(title, count),
+                        _PersonRow(:final birthday, :final last) => BirthdayRow(
+                            birthday: birthday.toSummary(),
+                            showMonth: list.sort != 'upcoming',
+                            divider: !last,
+                            onTap: () => context.push('/birthdays/${birthday.id}'),
+                          ),
+                      };
                     },
                   ),
                 );
               },
             ),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+sealed class _Row {}
+
+class _MonthRow extends _Row {
+  _MonthRow(this.title, this.count);
+
+  final String title;
+
+  /// Null while more people of this month may still be loading.
+  final int? count;
+}
+
+class _PersonRow extends _Row {
+  _PersonRow(this.birthday, {required this.last});
+
+  final Birthday birthday;
+
+  /// The last one before a heading or the end, which needs no divider.
+  final bool last;
+}
+
+/// Upcoming birthdays come in date order, so they can sit under their months.
+/// The other sorts mix the months, and stay one list.
+List<_Row> _rows(BirthdayListState list) {
+  final items = list.items;
+  if (list.sort != 'upcoming') {
+    return [for (final item in items) _PersonRow(item, last: item == items.last)];
+  }
+
+  final now = DateTime.now();
+  final rows = <_Row>[];
+  for (var start = 0; start < items.length;) {
+    final date = items[start].nextOccurrence;
+    var end = start + 1;
+    while (end < items.length &&
+        items[end].nextOccurrence.month == date.month &&
+        items[end].nextOccurrence.year == date.year) {
+      end += 1;
+    }
+    // This month returns at the end of the list for birthdays already past.
+    final nextYear = date.month == now.month && date.year > now.year;
+    rows.add(
+      _MonthRow(
+        nextYear ? monthTitle(date.month, date.year) : monthName(date.month),
+        end == items.length && list.hasMore ? null : end - start,
+      ),
+    );
+    for (var index = start; index < end; index += 1) {
+      rows.add(_PersonRow(items[index], last: index == end - 1));
+    }
+    start = end;
+  }
+  return rows;
+}
+
+class _MonthHeading extends StatelessWidget {
+  const _MonthHeading(this.title, this.count);
+
+  final String title;
+  final int? count;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = paletteOf(context);
+    final text = Theme.of(context).textTheme;
+
+    return Container(
+      margin: const EdgeInsets.only(top: 18),
+      padding: const EdgeInsets.only(bottom: 6),
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: palette.textPrimary, width: 2)),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Semantics(header: true, child: Text(title, style: text.titleMedium)),
+          ),
+          if (count != null)
+            Text(
+              '$count birthday${count == 1 ? '' : 's'}',
+              style: text.bodyMedium?.copyWith(color: palette.textSecondary),
+            ),
         ],
       ),
     );

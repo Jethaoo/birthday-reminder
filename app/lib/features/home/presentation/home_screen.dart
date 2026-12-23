@@ -6,11 +6,14 @@ import '../../../app/theme.dart';
 import '../../../core/api/api_exception.dart';
 import '../../../core/providers.dart';
 import '../../../core/utils/date_utils.dart';
+import '../../../shared/models/birthday.dart';
 import '../../../shared/models/home_summary.dart';
-import '../../../shared/widgets/birthday_tile.dart';
+import '../../../shared/widgets/birthday_row.dart';
+import '../../../shared/widgets/calendar_page.dart';
 import '../../../shared/widgets/person_avatar.dart';
 import '../../../shared/widgets/states.dart';
 import '../home_providers.dart';
+import 'week_strip.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -55,30 +58,18 @@ class HomeScreen extends ConsumerWidget {
               AppSpacing.screenPadding,
               12,
               AppSpacing.screenPadding,
-              140,
+              24,
             ),
             children: [
               _Header(
                 greeting: _greeting(),
                 initials: user?.initials ?? '?',
-                name: user?.name ?? '',
                 photoUrl: user?.photoUrl,
                 onProfileTap: () => context.push('/settings/account'),
               ),
-              const SizedBox(height: 28),
-              _TodaySection(summary: summary),
-              const SizedBox(height: 28),
-              _UpcomingSection(summary: summary),
-              const SizedBox(height: 24),
-              MonthlySummaryCard(
-                monthName: summary.monthlySummary.monthName,
-                total: summary.monthlySummary.total,
-                upcoming: summary.monthlySummary.upcoming,
-                today: summary.monthlySummary.today,
-                onTap: () => context.go('/calendar'),
-              ),
+              const SizedBox(height: 16),
+              ..._sections(context, summary),
               if (summary.today.isEmpty && summary.upcoming.isEmpty) ...[
-                const SizedBox(height: 24),
                 EmptyState(
                   title: 'No birthdays yet',
                   message:
@@ -89,7 +80,7 @@ class HomeScreen extends ConsumerWidget {
                   ),
                 ),
               ],
-              const SizedBox(height: 12),
+              const SizedBox(height: 20),
               Center(
                 child: Text(
                   'Times shown in ${user?.timezone ?? 'your timezone'}',
@@ -104,168 +95,198 @@ class HomeScreen extends ConsumerWidget {
   }
 }
 
+/// What the calendar page leads with, and the lists below it.
+List<Widget> _sections(BuildContext context, HomeSummary summary) {
+  final now = DateTime.now();
+  final today = summary.today;
+  final upcoming = summary.upcoming;
+  void open(BirthdaySummary person) => context.push('/birthdays/${person.id}');
+
+  // The page already shows one person, so the lists carry on after them.
+  final lead = today.firstOrNull ?? upcoming.firstOrNull;
+  final comingUp = (today.isEmpty ? upcoming.skip(1) : upcoming).take(3).toList();
+
+  return [
+    if (lead == null)
+      _NobodyPage(date: now)
+    else
+      _LeadPage(birthday: lead, isToday: today.isNotEmpty, onTap: () => open(lead)),
+    for (final person in today.skip(1))
+      BirthdayRow(birthday: person, onTap: () => open(person)),
+    const SizedBox(height: 14),
+    WeekStrip(
+      today: now,
+      birthdays: [...today, ...upcoming],
+      onTap: (people) => people.length == 1 ? open(people.first) : context.go('/calendar'),
+    ),
+    if (lead != null) ...[
+      const SizedBox(height: 14),
+      SectionHeader(
+        title: 'Coming up',
+        trailing: TextButton(
+          onPressed: () => context.go('/birthdays'),
+          child: const Text('View all'),
+        ),
+      ),
+      if (comingUp.isEmpty)
+        Text(
+          'Nobody else is coming up.',
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: paletteOf(context).textSecondary,
+              ),
+        ),
+      for (final person in comingUp)
+        BirthdayRow(
+          birthday: person,
+          showMonth: true,
+          showRelationship: false,
+          divider: person != comingUp.last,
+          onTap: () => open(person),
+        ),
+    ],
+  ];
+}
+
+/// Today's birthday, or the next one when nobody has theirs today.
+class _LeadPage extends StatelessWidget {
+  const _LeadPage({required this.birthday, required this.isToday, required this.onTap});
+
+  final BirthdaySummary birthday;
+  final bool isToday;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = paletteOf(context);
+    final text = Theme.of(context).textTheme;
+    final date = birthday.nextOccurrence;
+
+    return MergeSemantics(
+      child: CalendarPage(
+        celebrating: isToday,
+        onTap: onTap,
+        header: CalendarPageLabels(weekdayName(date), monthName(date.month)),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
+          child: Row(
+            children: [
+              BigDate('${date.day}', size: 128),
+              const SizedBox(width: 18),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if ((birthday.photoUrl ?? '').isNotEmpty) ...[
+                      PersonAvatar(
+                        initials: birthday.initials,
+                        photoUrl: birthday.photoUrl,
+                        size: 44,
+                      ),
+                      const SizedBox(height: 8),
+                    ],
+                    Text(
+                      isToday ? 'Birthday today' : 'Next birthday',
+                      style: text.bodyMedium?.copyWith(color: palette.textSecondary),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      birthday.name,
+                      style: text.titleLarge,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    if (!isToday || birthday.turningAge != null) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        [
+                          if (!isToday) countdownLabel(birthday.daysUntil),
+                          if (birthday.turningAge != null)
+                            isToday
+                                ? 'Turns ${birthday.turningAge}'
+                                : 'turns ${birthday.turningAge}',
+                        ].join(' · '),
+                        style: text.bodyMedium?.copyWith(fontSize: 15),
+                      ),
+                    ],
+                    const SizedBox(height: 10),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Flexible(
+                          child: Text(
+                            'View details',
+                            style: text.labelLarge?.copyWith(color: palette.primary),
+                          ),
+                        ),
+                        const SizedBox(width: 4),
+                        Icon(Icons.arrow_forward, size: 18, color: palette.primary),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Today's page when nothing has been saved yet.
+class _NobodyPage extends StatelessWidget {
+  const _NobodyPage({required this.date});
+
+  final DateTime date;
+
+  @override
+  Widget build(BuildContext context) {
+    return CalendarPage(
+      header: CalendarPageLabels(weekdayName(date), monthName(date.month)),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
+        child: Row(
+          children: [
+            BigDate('${date.day}', size: 128),
+            const SizedBox(width: 18),
+            Expanded(
+              child: Text('No birthdays today', style: Theme.of(context).textTheme.titleLarge),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _Header extends StatelessWidget {
   const _Header({
     required this.greeting,
     required this.initials,
-    required this.name,
     required this.onProfileTap,
     this.photoUrl,
   });
 
   final String greeting;
   final String initials;
-  final String name;
   final String? photoUrl;
   final VoidCallback onProfileTap;
 
   @override
   Widget build(BuildContext context) {
-    final palette = paletteOf(context);
-    final text = Theme.of(context).textTheme;
-
     return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                weekdayDate(DateTime.now()),
-                style: text.bodySmall?.copyWith(
-                  color: palette.textSecondary,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const SizedBox(height: 6),
-              Text('$greeting 👋', style: text.displaySmall),
-            ],
-          ),
-        ),
+        Expanded(child: Text(greeting, style: Theme.of(context).textTheme.displaySmall)),
+        const SizedBox(width: 12),
         Semantics(
           button: true,
           label: 'Open account',
           child: InkWell(
             onTap: onProfileTap,
-            borderRadius: BorderRadius.circular(999),
-            child: PersonAvatar(
-              initials: initials,
-              colorSeed: name.codeUnits.fold<int>(0, (sum, unit) => sum + unit),
-              size: 44,
-              photoUrl: photoUrl,
-            ),
+            customBorder: const CircleBorder(),
+            child: PersonAvatar(initials: initials, size: 48, photoUrl: photoUrl),
           ),
         ),
-      ],
-    );
-  }
-}
-
-class _TodaySection extends StatelessWidget {
-  const _TodaySection({required this.summary});
-
-  final HomeSummary summary;
-
-  @override
-  Widget build(BuildContext context) {
-    final today = summary.today;
-    final palette = paletteOf(context);
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SectionHeader(
-          title: "Today's birthdays",
-          trailing: today.isEmpty
-              ? null
-              : StatusPill(
-                  label: '${today.length} today',
-                  background: palette.tint,
-                ),
-        ),
-        if (today.isEmpty)
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              color: palette.surface,
-              borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
-              border: Border.all(color: palette.border),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'No birthdays today',
-                  style: Theme.of(context).textTheme.titleSmall,
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  'Enjoy the day! 🎉',
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-              ],
-            ),
-          )
-        else ...[
-          TodayBirthdayCard(
-            birthday: today.first,
-            onTap: () => context.push('/birthdays/${today.first.id}'),
-          ),
-          for (final person in today.skip(1)) ...[
-            const SizedBox(height: 10),
-            BirthdayTile(
-              birthday: person,
-              onTap: () => context.push('/birthdays/${person.id}'),
-            ),
-          ],
-        ],
-      ],
-    );
-  }
-}
-
-class _UpcomingSection extends StatelessWidget {
-  const _UpcomingSection({required this.summary});
-
-  final HomeSummary summary;
-
-  @override
-  Widget build(BuildContext context) {
-    final upcoming = summary.upcoming;
-
-    if (upcoming.isEmpty) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: const [
-          SectionHeader(title: 'Coming up'),
-          Padding(
-            padding: EdgeInsets.symmetric(vertical: 18),
-            child: Text('You are all caught up! 🎉'),
-          ),
-        ],
-      );
-    }
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SectionHeader(
-          title: 'Coming up',
-          trailing: TextButton(
-            onPressed: () => context.go('/birthdays'),
-            child: const Text('View all'),
-          ),
-        ),
-        for (final person in upcoming.take(3)) ...[
-          const SizedBox(height: 8),
-          BirthdayTile(
-            birthday: person,
-            onTap: () => context.push('/birthdays/${person.id}'),
-          ),
-        ],
       ],
     );
   }

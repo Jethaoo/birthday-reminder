@@ -6,25 +6,34 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/theme.dart';
 import '../../core/providers.dart';
 
-/// Initial-based avatar with a stable tint per person.
+/// A person's photo, or their initials.
 class PersonAvatar extends StatelessWidget {
   const PersonAvatar({
     super.key,
     required this.initials,
-    required this.colorSeed,
     this.size = 48,
     this.photoUrl,
+    this.background,
+    this.foreground,
   });
 
   final String initials;
-  final int colorSeed;
   final double size;
   final String? photoUrl;
+
+  /// The colours behind and of the initials, when the default would not stand out.
+  final Color? background;
+  final Color? foreground;
 
   @override
   Widget build(BuildContext context) {
     final palette = paletteOf(context);
-    final tint = palette.tint;
+    final initialsAvatar = _Initials(
+      initials: initials,
+      size: size,
+      background: background ?? palette.tint,
+      foreground: foreground ?? palette.textPrimary,
+    );
 
     if (photoUrl != null && photoUrl!.isNotEmpty) {
       return ClipOval(
@@ -33,28 +42,28 @@ class PersonAvatar extends StatelessWidget {
           height: size,
           child: AuthenticatedPhoto(
             relativeUrl: photoUrl!,
-            fallback: _Initials(initials: initials, tint: tint, size: size, palette: palette),
+            fallback: initialsAvatar,
           ),
         ),
       );
     }
 
-    return _Initials(initials: initials, tint: tint, size: size, palette: palette);
+    return initialsAvatar;
   }
 }
 
 class _Initials extends StatelessWidget {
   const _Initials({
     required this.initials,
-    required this.tint,
     required this.size,
-    required this.palette,
+    required this.background,
+    required this.foreground,
   });
 
   final String initials;
-  final Color tint;
   final double size;
-  final AppPalette palette;
+  final Color background;
+  final Color foreground;
 
   @override
   Widget build(BuildContext context) {
@@ -62,14 +71,15 @@ class _Initials extends StatelessWidget {
       width: size,
       height: size,
       alignment: Alignment.center,
-      decoration: BoxDecoration(color: tint, shape: BoxShape.circle),
+      decoration: BoxDecoration(color: background, shape: BoxShape.circle),
       child: Text(
         initials,
+        textScaler: TextScaler.noScaling,
         style: TextStyle(
           fontFamily: AppFonts.body,
-          color: palette.textPrimary,
+          color: foreground,
           fontWeight: FontWeight.w700,
-          fontSize: size * 0.32,
+          fontSize: size * 0.36,
         ),
       ),
     );
