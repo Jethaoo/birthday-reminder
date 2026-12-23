@@ -221,6 +221,10 @@ class AppTheme {
               states.contains(WidgetState.selected) ? palette.primary : palette.textSecondary,
         ),
       ),
+      checkboxTheme: CheckboxThemeData(
+        side: BorderSide(color: palette.textSecondary, width: 2),
+        checkColor: WidgetStatePropertyAll(palette.onPrimary),
+      ),
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: palette.background,
         surfaceTintColor: Colors.transparent,

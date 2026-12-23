@@ -7,6 +7,7 @@ import '../../../app/theme.dart';
 import '../../../core/api/api_exception.dart';
 import '../../../core/utils/date_utils.dart';
 import '../../../shared/models/birthday.dart';
+import '../../../shared/widgets/calendar_page.dart';
 import '../../../shared/widgets/states.dart';
 import '../../birthdays/birthday_providers.dart';
 
@@ -181,28 +182,34 @@ class _ContactImportScreenState extends ConsumerState<ContactImportScreen> {
                         ),
                         Expanded(
                           child: ListView.separated(
-                            padding: const EdgeInsets.all(AppSpacing.screenPadding),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.screenPadding,
+                            ),
                             itemCount: _candidates.length,
-                            separatorBuilder: (_, _) => const SizedBox(height: 8),
+                            separatorBuilder: (_, _) => const Divider(),
                             itemBuilder: (context, index) {
                               final entry = _candidates[index];
                               final selected = _selected.contains(entry.contact.id);
-                              return Card(
-                                child: CheckboxListTile(
-                                  value: selected,
-                                  onChanged: (value) => setState(() {
-                                    if (value ?? false) {
-                                      _selected.add(entry.contact.id);
-                                    } else {
-                                      _selected.remove(entry.contact.id);
-                                    }
-                                  }),
-                                  title: Text(entry.contact.displayName),
-                                  subtitle: Text(
-                                    longDate(DateTime(2000, entry.birthday.month, entry.birthday.day)),
-                                  ),
-                                  controlAffinity: ListTileControlAffinity.trailing,
+                              return CheckboxListTile(
+                                contentPadding: EdgeInsets.zero,
+                                value: selected,
+                                onChanged: (value) => setState(() {
+                                  if (value ?? false) {
+                                    _selected.add(entry.contact.id);
+                                  } else {
+                                    _selected.remove(entry.contact.id);
+                                  }
+                                }),
+                                secondary: SizedBox(
+                                  width: 46,
+                                  child: Center(child: BigDate('${entry.birthday.day}', size: 34)),
                                 ),
+                                title: Text(entry.contact.displayName, style: text.titleSmall),
+                                subtitle: Text(
+                                  monthName(entry.birthday.month),
+                                  style: text.bodyMedium?.copyWith(color: palette.textSecondary),
+                                ),
+                                controlAffinity: ListTileControlAffinity.trailing,
                               );
                             },
                           ),
@@ -217,7 +224,6 @@ class _ContactImportScreenState extends ConsumerState<ContactImportScreen> {
                             ),
                             child: FilledButton(
                               onPressed: _selected.isEmpty || _importing ? null : _import,
-                              style: FilledButton.styleFrom(backgroundColor: palette.primary),
                               child: _importing
                                   ? const SizedBox(
                                       height: 20,

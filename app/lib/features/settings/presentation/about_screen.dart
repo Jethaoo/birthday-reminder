@@ -30,7 +30,7 @@ class AboutScreen extends ConsumerWidget {
           const SizedBox(height: 12),
           Text(
             'Birthday Reminder',
-            style: text.displaySmall?.copyWith(fontSize: 26),
+            style: text.displaySmall,
           ),
           const SizedBox(height: 6),
           Text(

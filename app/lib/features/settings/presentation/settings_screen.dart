@@ -7,7 +7,9 @@ import '../../../core/api/api_exception.dart';
 import '../../../core/providers.dart';
 import '../../../core/utils/date_utils.dart';
 import '../../../shared/models/user_settings.dart';
+import '../../../shared/widgets/calendar_page.dart';
 import '../../../shared/widgets/dialogs.dart';
+import '../../../shared/widgets/person_avatar.dart';
 import '../../../shared/widgets/states.dart';
 import '../settings_providers.dart';
 
@@ -51,131 +53,116 @@ class SettingsScreen extends ConsumerWidget {
           AppSpacing.screenPadding,
           12,
           AppSpacing.screenPadding,
-          140,
+          24,
         ),
         children: [
           Text('Settings', style: text.displaySmall),
-          const SizedBox(height: 20),
-          Text('ACCOUNT', style: text.labelSmall),
-          const SizedBox(height: 8),
-          Card(
-            child: ListTile(
-              title: Text(user?.name ?? 'Your account', style: text.titleSmall),
-              subtitle: Text(user?.email ?? ''),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => context.push('/settings/account'),
-            ),
-          ),
-          const SizedBox(height: 20),
-          Text('NOTIFICATIONS', style: text.labelSmall),
-          const SizedBox(height: 8),
-          Card(
-            child: settings.when(
-              loading: () => const Padding(
-                padding: EdgeInsets.all(16),
-                child: LoadingSkeletonList(rows: 2, height: 44),
-              ),
-              error: (error, _) => Padding(
-                padding: const EdgeInsets.all(16),
-                child: Text(
-                  error is ApiException ? error.message : 'Could not load preferences.',
-                  style: text.bodySmall?.copyWith(color: palette.error),
-                ),
-              ),
-              data: (current) => Column(
+          const SizedBox(height: 16),
+          CalendarPage(
+            onTap: () => context.push('/settings/account'),
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Row(
                 children: [
-                  SwitchListTile(
-                    title: const Text('Birthday reminders'),
-                    subtitle: const Text('Advance reminders you configured'),
-                    value: current.remindersEnabled,
-                    onChanged: (value) => apply(current.copyWith(remindersEnabled: value)),
+                  PersonAvatar(
+                    initials: user?.initials ?? '?',
+                    photoUrl: user?.photoUrl,
+                    size: 52,
                   ),
-                  SwitchListTile(
-                    title: const Text("Today's birthdays"),
-                    value: current.todayEnabled,
-                    onChanged: (value) => apply(current.copyWith(todayEnabled: value)),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(user?.name ?? 'Your account', style: text.titleMedium),
+                        Text(
+                          user?.email ?? '',
+                          style: text.bodyMedium?.copyWith(color: palette.textSecondary),
+                        ),
+                      ],
+                    ),
                   ),
-                  SwitchListTile(
-                    title: const Text('Tomorrow reminders'),
-                    value: current.tomorrowEnabled,
-                    onChanged: (value) => apply(current.copyWith(tomorrowEnabled: value)),
-                  ),
-                  SwitchListTile(
-                    title: const Text('Notification sound'),
-                    value: current.soundEnabled,
-                    onChanged: (value) => apply(current.copyWith(soundEnabled: value)),
-                  ),
+                  Icon(Icons.chevron_right, color: palette.textSecondary),
                 ],
               ),
             ),
           ),
-          const SizedBox(height: 20),
-          Text('REMINDERS & NOTIFICATIONS', style: text.labelSmall),
-          const SizedBox(height: 8),
-          Card(
-            // Always visible: this is the only route to the reminder and test
-            // notification screen, so it must not disappear when the settings
-            // request fails (which is exactly when you need it).
-            child: ListTile(
-              leading: const Icon(Icons.notifications_active_outlined),
-              title: Text('Reminder & notification settings', style: text.titleSmall),
-              subtitle: Text(
-                settings.maybeWhen(
-                  data: (current) =>
-                      'Default: ${_defaultReminderLabel(current.defaultDaysBefore)} '
-                      'at ${formatReminderTime(current.defaultReminderTime)}',
-                  orElse: () => 'Default timing, sound and test notification',
+          const _Heading('Notifications'),
+          ...settings.when(
+            loading: () => const [LoadingSkeletonList(rows: 2, height: 44)],
+            error: (error, _) => [
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 14),
+                child: Text(
+                  error is ApiException ? error.message : 'Could not load preferences.',
+                  style: text.bodyMedium?.copyWith(color: palette.error),
                 ),
               ),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => context.push('/settings/notifications'),
-            ),
+            ],
+            data: (current) => [
+              _SwitchRow(
+                title: 'Birthday reminders',
+                subtitle: 'Advance reminders you configured',
+                value: current.remindersEnabled,
+                onChanged: (value) => apply(current.copyWith(remindersEnabled: value)),
+              ),
+              _SwitchRow(
+                title: "Today's birthdays",
+                value: current.todayEnabled,
+                onChanged: (value) => apply(current.copyWith(todayEnabled: value)),
+              ),
+              _SwitchRow(
+                title: 'Tomorrow reminders',
+                value: current.tomorrowEnabled,
+                onChanged: (value) => apply(current.copyWith(tomorrowEnabled: value)),
+              ),
+              _SwitchRow(
+                title: 'Notification sound',
+                value: current.soundEnabled,
+                onChanged: (value) => apply(current.copyWith(soundEnabled: value)),
+              ),
+            ],
           ),
+          // Always visible: this is the only route to the reminder and test
+          // notification screen, so it must not disappear when the settings
+          // request fails (which is exactly when you need it).
+          _LinkRow(
+            title: 'Reminder & notification settings',
+            subtitle: settings.maybeWhen(
+              data: (current) =>
+                  'Default: ${_defaultReminderLabel(current.defaultDaysBefore)} '
+                  'at ${formatReminderTime(current.defaultReminderTime)}',
+              orElse: () => 'Default timing, sound and test notification',
+            ),
+            onTap: () => context.push('/settings/notifications'),
+          ),
+          const _Heading('App'),
           // Some launchers cannot place a widget for an app, and the screen
           // would be a dead end there.
-          if (ref.watch(canAddWidgetsProvider).valueOrNull ?? false) ...[
-            const SizedBox(height: 20),
-            Text('HOME SCREEN', style: text.labelSmall),
-            const SizedBox(height: 8),
-            Card(
-              child: ListTile(
-                leading: const Icon(Icons.widgets_outlined),
-                title: Text('Home screen widgets', style: text.titleSmall),
-                subtitle: const Text('See the next birthday without opening the app'),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => context.push('/settings/widgets'),
-              ),
+          if (ref.watch(canAddWidgetsProvider).valueOrNull ?? false)
+            _LinkRow(
+              icon: Icons.widgets_outlined,
+              title: 'Home screen widgets',
+              subtitle: 'See the next birthday without opening the app',
+              onTap: () => context.push('/settings/widgets'),
             ),
-          ],
-          const SizedBox(height: 20),
-          Text('APPEARANCE', style: text.labelSmall),
-          const SizedBox(height: 8),
-          Card(
-            child: ListTile(
-              title: const Text('Theme'),
-              subtitle: Text(
-                [
-                  switch (ref.watch(themeModeProvider)) {
-                    AppThemeMode.light => 'Light',
-                    AppThemeMode.dark => 'Dark',
-                    AppThemeMode.system => 'System',
-                  },
-                  ref.watch(paletteChoiceProvider).label,
-                ].join(' · '),
-              ),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => context.push('/settings/appearance'),
-            ),
+          _LinkRow(
+            icon: Icons.palette_outlined,
+            title: 'Theme',
+            subtitle: [
+              switch (ref.watch(themeModeProvider)) {
+                AppThemeMode.light => 'Light',
+                AppThemeMode.dark => 'Dark',
+                AppThemeMode.system => 'System',
+              },
+              ref.watch(paletteChoiceProvider).label,
+            ].join(' · '),
+            onTap: () => context.push('/settings/appearance'),
           ),
-          const SizedBox(height: 20),
-          Text('ABOUT', style: text.labelSmall),
-          const SizedBox(height: 8),
-          Card(
-            child: ListTile(
-              title: const Text('About Birthday Reminder'),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => context.push('/settings/about'),
-            ),
+          _LinkRow(
+            icon: Icons.info_outline,
+            title: 'About Birthday Reminder',
+            onTap: () => context.push('/settings/about'),
           ),
           const SizedBox(height: 24),
           OutlinedButton(
@@ -190,6 +177,83 @@ class SettingsScreen extends ConsumerWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _Heading extends StatelessWidget {
+  const _Heading(this.title);
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.only(top: 20),
+      padding: const EdgeInsets.only(bottom: 6),
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: paletteOf(context).textPrimary, width: 2)),
+      ),
+      child: Semantics(
+        header: true,
+        child: Text(title, style: Theme.of(context).textTheme.titleMedium),
+      ),
+    );
+  }
+}
+
+class _SwitchRow extends StatelessWidget {
+  const _SwitchRow({
+    required this.title,
+    required this.value,
+    required this.onChanged,
+    this.subtitle,
+  });
+
+  final String title;
+  final String? subtitle;
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = paletteOf(context);
+    final text = Theme.of(context).textTheme;
+    return SwitchListTile(
+      contentPadding: EdgeInsets.zero,
+      shape: Border(bottom: BorderSide(color: palette.border)),
+      title: Text(title, style: text.titleSmall),
+      subtitle: subtitle == null
+          ? null
+          : Text(subtitle!, style: text.bodyMedium?.copyWith(color: palette.textSecondary)),
+      value: value,
+      onChanged: onChanged,
+    );
+  }
+}
+
+class _LinkRow extends StatelessWidget {
+  const _LinkRow({required this.title, required this.onTap, this.subtitle, this.icon});
+
+  final String title;
+  final String? subtitle;
+  final IconData? icon;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = paletteOf(context);
+    final text = Theme.of(context).textTheme;
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      shape: Border(bottom: BorderSide(color: palette.border)),
+      leading: icon == null ? null : Icon(icon, color: palette.primary),
+      title: Text(title, style: text.titleSmall),
+      subtitle: subtitle == null
+          ? null
+          : Text(subtitle!, style: text.bodyMedium?.copyWith(color: palette.textSecondary)),
+      trailing: Icon(Icons.chevron_right, color: palette.textSecondary),
+      onTap: onTap,
     );
   }
 }

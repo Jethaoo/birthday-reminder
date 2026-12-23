@@ -53,7 +53,7 @@ void main() {
     await tapVisible(tester, find.widgetWithText(FilledButton, 'Set'));
     await tester.pump(const Duration(milliseconds: 300));
 
-    expect(find.text('1 January'), findsOneWidget);
+    expect(find.text('January'), findsOneWidget);
 
     await tapVisible(tester, find.widgetWithText(FilledButton, 'Save birthday'));
     await tester.pump(const Duration(milliseconds: 300));
@@ -103,6 +103,27 @@ void main() {
     expect(merged.relationship, 'Friend');
   });
 
+  testWidgets('relationship is optional and can be cleared again', (tester) async {
+    await useTallSurface(tester);
+    final api = FakeApi(birthdays: [sampleBirthday(id: 'birthday-1', relationship: 'Friend')]);
+
+    await tester.pumpWidget(
+      wrapWithRouter(
+        const BirthdayFormScreen(birthdayId: 'birthday-1'),
+        api: api,
+        auth: signedInState,
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    await tapVisible(tester, find.widgetWithText(ChoiceChip, 'Friend'));
+    await tapVisible(tester, find.widgetWithText(FilledButton, 'Save changes'));
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(api.updated.single.relationship, isNull);
+  });
+
   testWidgets('adds gift ideas to the list', (tester) async {
     await useTallSurface(tester);
     final api = FakeApi();
@@ -112,6 +133,8 @@ void main() {
     );
     await tester.pump();
 
+    await tapVisible(tester, find.text('More details'));
+    await tester.pump();
     await tester.enterText(find.widgetWithText(TextField, 'Add a gift idea'), 'Perfume');
     await tapVisible(tester, find.byTooltip('Add gift idea'));
 
@@ -147,7 +170,8 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
 
     expect(find.text('Alex Lim'), findsOneWidget);
-    expect(find.text('30 September'), findsOneWidget);
+    expect(find.text('30'), findsOneWidget);
+    expect(find.text('September'), findsOneWidget);
     expect(find.text('Likes travelling'), findsOneWidget);
     expect(find.text('Friend'), findsWidgets);
     expect(find.widgetWithText(FilledButton, 'Save changes'), findsOneWidget);

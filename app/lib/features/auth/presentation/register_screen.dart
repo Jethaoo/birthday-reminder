@@ -79,7 +79,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
             children: [
               Text(
                 'Create account',
-                style: text.displaySmall?.copyWith(fontSize: 30),
+                style: text.displaySmall,
               ),
               const SizedBox(height: 6),
               Text(

@@ -42,6 +42,9 @@ Each entry names the part of the monorepo it affects: **backend**, **app** or **
   The monthly summary moved from Home to Calendar.
 - **app:** The bottom bar is attached to the edge and holds the Add button, so a birthday can be added from
   every tab. Edit and Delete moved to the top of the birthday page.
+- **app:** The birthday form picks day, month and year on wheels, chooses the relationship with one tap, and
+  keeps gift ideas, notes, phone and email under More details until they are wanted.
+- **app:** Settings, sign-in, sign-up, the one-time birthday and contact import follow the same design.
 - **app:** New typefaces (Archivo) and squarer corners, the first step of a redesign. Small grey and
   coloured text now meets a 4.5:1 contrast ratio in every palette.
 - **app:** The home screen widgets have a bolder design: a solid block with a large day count that turns

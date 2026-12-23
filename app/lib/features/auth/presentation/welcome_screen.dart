@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/theme.dart';
+import '../../../shared/widgets/calendar_page.dart';
 
 class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key});
@@ -13,44 +14,65 @@ class WelcomeScreen extends StatelessWidget {
 
     return Scaffold(
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.screenPadding),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Spacer(),
-              Container(
-                width: 72,
-                height: 72,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: palette.tint,
-                  borderRadius: BorderRadius.circular(24),
+        // Scrolls only when large text or a small screen needs it.
+        child: CustomScrollView(
+          slivers: [
+            SliverFillRemaining(
+              hasScrollBody: false,
+              child: Padding(
+                padding: const EdgeInsets.all(AppSpacing.screenPadding),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const Spacer(),
+                    const ExcludeSemantics(child: _SamplePage()),
+                    const SizedBox(height: 32),
+                    Text('Remember every birthday', style: text.displayMedium),
+                    const SizedBox(height: 10),
+                    Text(
+                      'Save the dates, get a reminder before the day and keep gift ideas in one place.',
+                      style: text.bodyLarge?.copyWith(color: palette.textSecondary),
+                    ),
+                    const Spacer(),
+                    const SizedBox(height: 24),
+                    FilledButton(
+                      onPressed: () => context.push('/register'),
+                      child: const Text('Get started'),
+                    ),
+                    const SizedBox(height: 12),
+                    OutlinedButton(
+                      onPressed: () => context.push('/login'),
+                      child: const Text('Sign in'),
+                    ),
+                  ],
                 ),
-                child: const Text('🎂', style: TextStyle(fontSize: 34)),
               ),
-              const SizedBox(height: 28),
-              Text(
-                'Remember Every\nBirthday',
-                style: text.displaySmall?.copyWith(fontSize: 36),
-              ),
-              const SizedBox(height: 12),
-              Text(
-                'Never forget an important birthday again. Save the dates, get reminders before the day and keep gift ideas in one place.',
-                style: text.bodyLarge?.copyWith(color: palette.textSecondary),
-              ),
-              const Spacer(),
-              FilledButton(
-                onPressed: () => context.push('/register'),
-                child: const Text('Get started'),
-              ),
-              const SizedBox(height: 12),
-              OutlinedButton(
-                onPressed: () => context.push('/login'),
-                child: const Text('Sign in'),
-              ),
-            ],
-          ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// What a birthday looks like in the app, before there is one to show.
+class _SamplePage extends StatelessWidget {
+  const _SamplePage();
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = paletteOf(context);
+    return CalendarPage(
+      celebrating: true,
+      header: const CalendarPageLabels('Someone you love', 'Today'),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(22, 18, 22, 20),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            const BigDate('23', size: 150),
+            Icon(Icons.cake_rounded, size: 92, color: palette.primary),
+          ],
         ),
       ),
     );

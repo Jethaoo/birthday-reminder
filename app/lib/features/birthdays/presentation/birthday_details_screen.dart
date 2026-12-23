@@ -8,7 +8,6 @@ import '../../../app/theme.dart';
 import '../../../core/api/api_exception.dart';
 import '../../../core/utils/date_utils.dart';
 import '../../../shared/models/birthday.dart';
-import '../../../shared/models/reminder.dart';
 import '../../../shared/widgets/calendar_page.dart';
 import '../../../shared/widgets/dialogs.dart';
 import '../../../shared/widgets/person_avatar.dart';
@@ -16,6 +15,7 @@ import '../../../shared/widgets/states.dart';
 import '../../photos/presentation/photo_viewer_screen.dart';
 import '../birthday_providers.dart';
 import 'reminder_editor.dart';
+import 'reminder_row.dart';
 
 class BirthdayDetailsScreen extends ConsumerWidget {
   const BirthdayDetailsScreen({super.key, required this.birthdayId});
@@ -31,16 +31,20 @@ class BirthdayDetailsScreen extends ConsumerWidget {
       context,
       existing: birthday.reminders,
     );
-    if (reminder == null) return;
+    if (reminder == null || !context.mounted) return;
+    await _run(
+      context,
+      () => ref.read(birthdayActionsProvider).addReminder(birthday.id, reminder),
+    );
+  }
+
+  /// Runs a change to the saved birthday, and says so when it fails.
+  Future<void> _run(BuildContext context, Future<Object?> Function() change) async {
     try {
-      await ref
-          .read(birthdayActionsProvider)
-          .addReminder(birthday.id, reminder);
+      await change();
     } on ApiException catch (error) {
       if (context.mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(error.message)));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.message)));
       }
     }
   }
@@ -167,9 +171,21 @@ class BirthdayDetailsScreen extends ConsumerWidget {
                     : Column(
                         children: [
                           for (final reminder in birthday.reminders)
-                            _ReminderRow(
-                              birthday: birthday,
+                            ReminderRow(
                               reminder: reminder,
+                              onToggle: (value) => _run(
+                                context,
+                                () => ref.read(birthdayActionsProvider).updateReminder(
+                                      birthday.id,
+                                      reminder.copyWith(enabled: value),
+                                    ),
+                              ),
+                              onDelete: () => _run(
+                                context,
+                                () => ref
+                                    .read(birthdayActionsProvider)
+                                    .deleteReminder(birthday.id, reminder.id),
+                              ),
                             ),
                         ],
                       ),
@@ -343,76 +359,6 @@ class _Section extends StatelessWidget {
           ),
           child,
         ],
-      ),
-    );
-  }
-}
-
-class _ReminderRow extends ConsumerWidget {
-  const _ReminderRow({required this.birthday, required this.reminder});
-
-  final Birthday birthday;
-  final Reminder reminder;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final palette = paletteOf(context);
-    final actions = ref.read(birthdayActionsProvider);
-
-    final text = Theme.of(context).textTheme;
-
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 6),
-      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: palette.border))),
-      child: Row(
-      children: [
-        Icon(Icons.notifications_none, color: palette.primary),
-        const SizedBox(width: 14),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(reminder.label, style: text.titleSmall),
-              Text(
-                formatReminderTime(reminder.reminderTime),
-                style: text.bodyMedium?.copyWith(color: palette.textSecondary),
-              ),
-            ],
-          ),
-        ),
-        Switch(
-          value: reminder.enabled,
-          onChanged: (value) async {
-            try {
-              await actions.updateReminder(
-                birthday.id,
-                reminder.copyWith(enabled: value),
-              );
-            } on ApiException catch (error) {
-              if (context.mounted) {
-                ScaffoldMessenger.of(
-                  context,
-                ).showSnackBar(SnackBar(content: Text(error.message)));
-              }
-            }
-          },
-        ),
-        IconButton(
-          tooltip: 'Delete reminder',
-          onPressed: () async {
-            try {
-              await actions.deleteReminder(birthday.id, reminder.id);
-            } on ApiException catch (error) {
-              if (context.mounted) {
-                ScaffoldMessenger.of(
-                  context,
-                ).showSnackBar(SnackBar(content: Text(error.message)));
-              }
-            }
-          },
-          icon: Icon(Icons.delete_outline, color: palette.textSecondary),
-        ),
-      ],
       ),
     );
   }

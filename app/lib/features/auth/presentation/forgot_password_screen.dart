@@ -60,7 +60,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
           children: [
             Text(
               'Forgot password',
-              style: text.displaySmall?.copyWith(fontSize: 28),
+              style: text.displaySmall,
             ),
             const SizedBox(height: 8),
             Text(
